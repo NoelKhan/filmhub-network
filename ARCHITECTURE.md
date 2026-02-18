@@ -279,17 +279,20 @@ users 1:N transactions
 ### Authentication Flow
 
 1. **User Registration**
+
    - Email/phone verification
    - Password hashing (bcrypt)
    - Optional 2FA setup
 
 2. **Login Process**
+
    - Credential validation
    - JWT token generation (access + refresh)
    - Session storage in Redis
    - Device fingerprinting
 
 3. **OAuth Integration**
+
    - Google OAuth 2.0
    - Apple Sign In
    - LinkedIn OAuth
@@ -344,11 +347,13 @@ users 1:N transactions
 ### Caching Strategy
 
 1. **Application Cache**: Redis
+
    - User sessions (TTL: 24h)
    - API responses (TTL: 5-60min)
    - Search results (TTL: 15min)
 
 2. **CDN Cache**: CloudFlare
+
    - Static assets
    - Media files
    - API responses (public data)
@@ -400,16 +405,19 @@ Deploy to Staging → Integration Tests → Deploy to Production
 For global scale:
 
 1. **Geographic Distribution**
+
    - US East, US West
    - Europe (Frankfurt)
    - Asia Pacific (Singapore)
 
 2. **Data Replication**
+
    - PostgreSQL streaming replication
    - Redis cluster with sentinels
    - S3 cross-region replication
 
 3. **Routing**
+
    - GeoDNS for latency-based routing
    - CloudFlare global CDN
 
@@ -459,6 +467,7 @@ type Profile {
 ---
 
 This architecture is designed to be:
+
 - ✅ Scalable
 - ✅ Secure
 - ✅ Maintainable

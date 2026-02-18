@@ -3,6 +3,7 @@
 ## 🚀 Quick Start
 
 ### Prerequisites
+
 - Node.js 18 or higher
 - Docker and Docker Compose
 - PostgreSQL 15+
@@ -12,12 +13,14 @@
 ### Using Docker (Recommended)
 
 1. **Clone the repository**
+
 ```bash
 git clone <repository-url>
 cd filmhub-network
 ```
 
 2. **Set up environment variables**
+
 ```bash
 # Backend
 cd backend
@@ -36,17 +39,20 @@ cp .env.example .env
 ```
 
 3. **Start all services**
+
 ```bash
 cd ..
 docker-compose up -d
 ```
 
 4. **Run database migrations**
+
 ```bash
 docker-compose exec backend npm run db:migrate
 ```
 
 5. **Access the application**
+
 - Web App: http://localhost:3002
 - Backend API: http://localhost:3000
 - API Docs: http://localhost:3000/api/docs
@@ -89,6 +95,7 @@ npx expo start
 ## 📱 Platform Features
 
 ### Backend (NestJS)
+
 - ✅ RESTful & GraphQL APIs
 - ✅ JWT Authentication with Refresh Tokens
 - ✅ OAuth 2.0 (Google, LinkedIn, Apple)
@@ -107,6 +114,7 @@ npx expo start
 - ✅ Database migrations (Prisma)
 
 ### Web App (Next.js 14)
+
 - ✅ Server-side rendering (SSR)
 - ✅ Static generation (SSG)
 - ✅ Responsive design (TailwindCSS)
@@ -122,6 +130,7 @@ npx expo start
 - ✅ Progressive Web App (PWA)
 
 ### Mobile App (React Native + Expo)
+
 - ✅ Cross-platform (iOS & Android)
 - ✅ Native navigation
 - ✅ Camera integration
@@ -180,17 +189,20 @@ npx expo start
 The application uses a comprehensive schema with the following main entities:
 
 ### Core Entities
+
 - **Users** - User accounts and authentication
 - **UserProfiles** - Extended user information
 - **UserRoles** - Role assignments (Actor, Filmmaker, etc.)
 
 ### Social Features
+
 - **Posts** - Social feed content
 - **Comments** - Post comments
 - **Likes** - Post/comment likes
 - **Connections** - User connections/follows
 
 ### Professional
+
 - **Portfolios** - User portfolios
 - **PortfolioItems** - Individual work items
 - **Skills** - Skills catalog
@@ -199,6 +211,7 @@ The application uses a comprehensive schema with the following main entities:
 - **Recommendations** - Written recommendations
 
 ### Projects
+
 - **Projects** - Film projects
 - **ProjectMembers** - Team members
 - **ProjectRoles** - Role requirements
@@ -206,12 +219,14 @@ The application uses a comprehensive schema with the following main entities:
 - **Applications** - Job applications
 
 ### Marketplace
+
 - **Listings** - Services/equipment
 - **Bookings** - Rental bookings
 - **Reviews** - User reviews
 - **Transactions** - Payments
 
 ### Messaging
+
 - **Conversations** - Chat threads
 - **Messages** - Individual messages
 - **Notifications** - User notifications
@@ -219,6 +234,7 @@ The application uses a comprehensive schema with the following main entities:
 ## 🔒 Security Features
 
 1. **Authentication**
+
    - JWT with refresh tokens
    - OAuth 2.0 providers
    - Two-factor authentication
@@ -226,12 +242,14 @@ The application uses a comprehensive schema with the following main entities:
    - Device tracking
 
 2. **Authorization**
+
    - Role-based access control
    - Resource ownership checks
    - Permission system
    - API key management
 
 3. **Data Protection**
+
    - Encryption at rest (AES-256)
    - Encryption in transit (TLS 1.3)
    - Password hashing (bcrypt)
@@ -241,6 +259,7 @@ The application uses a comprehensive schema with the following main entities:
    - CSRF protection
 
 4. **API Security**
+
    - Rate limiting
    - Request throttling
    - CORS configuration
@@ -252,16 +271,19 @@ The application uses a comprehensive schema with the following main entities:
 ### Production Deployment
 
 1. **Build Docker images**
+
 ```bash
 docker-compose -f docker-compose.prod.yml build
 ```
 
 2. **Push to registry**
+
 ```bash
 docker-compose -f docker-compose.prod.yml push
 ```
 
 3. **Deploy to cloud**
+
 ```bash
 # AWS ECS, Google Cloud Run, or Kubernetes
 kubectl apply -f k8s/
@@ -270,6 +292,7 @@ kubectl apply -f k8s/
 ### Environment Variables
 
 Ensure all required environment variables are set:
+
 - Database credentials
 - API keys (Stripe, SendGrid, etc.)
 - OAuth client credentials
@@ -292,6 +315,7 @@ npm run db:migrate:prod
 ## 📈 Monitoring
 
 ### Application Metrics
+
 - Request count & latency
 - Error rates
 - Database queries
@@ -300,6 +324,7 @@ npm run db:migrate:prod
 - Queue jobs
 
 ### Business Metrics
+
 - User registrations
 - Active users
 - Posts created
@@ -307,6 +332,7 @@ npm run db:migrate:prod
 - Revenue
 
 ### Logging
+
 - Application logs (Winston)
 - Access logs (Nginx)
 - Error tracking (Sentry)

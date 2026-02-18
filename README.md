@@ -7,6 +7,7 @@ FilmHub Network is a comprehensive social networking platform designed specifica
 ## 🌟 Key Features
 
 ### Social Networking
+
 - **User Profiles**: Customizable profiles showcasing portfolios, reels, and experience
 - **News Feed**: Share updates, behind-the-scenes content, and industry news
 - **Connections**: Build your professional network with follow/connect functionality
@@ -14,6 +15,7 @@ FilmHub Network is a comprehensive social networking platform designed specifica
 - **Messaging**: Real-time chat and group conversations
 
 ### Professional Networking
+
 - **Digital Portfolio**: Showcase your work with videos, images, and credits
 - **Skills & Endorsements**: Get endorsed for your skills by collaborators
 - **Project History**: Complete filmography and work history
@@ -21,6 +23,7 @@ FilmHub Network is a comprehensive social networking platform designed specifica
 - **Verified Profiles**: Blue check verification for established professionals
 
 ### Marketplace & Services
+
 - **Equipment Rental**: List and rent camera gear, lighting, props, locations
 - **Service Listings**: Offer your services (acting, directing, editing, etc.)
 - **Project Board**: Post job opportunities and casting calls
@@ -29,6 +32,7 @@ FilmHub Network is a comprehensive social networking platform designed specifica
 - **Reviews & Ratings**: Build reputation through verified reviews
 
 ### Collaboration Tools
+
 - **Project Management**: Organize film projects with teams
 - **Scheduling**: Coordinate shoots and availability
 - **File Sharing**: Share scripts, storyboards, and media
@@ -93,6 +97,7 @@ filmhub-network/
 ## 🚀 Quick Start
 
 ### Prerequisites
+
 - Node.js 18+ and npm/yarn
 - Docker and Docker Compose
 - PostgreSQL 15+
@@ -101,12 +106,14 @@ filmhub-network/
 ### Installation
 
 1. **Clone and setup**
+
 ```bash
 git clone <repository-url>
 cd filmhub-network
 ```
 
 2. **Backend setup**
+
 ```bash
 cd backend
 npm install
@@ -117,6 +124,7 @@ npm run dev
 ```
 
 3. **Web app setup**
+
 ```bash
 cd web
 npm install
@@ -125,6 +133,7 @@ npm run dev
 ```
 
 4. **Mobile app setup**
+
 ```bash
 cd mobile
 npm install
@@ -173,6 +182,7 @@ docker-compose up -d
 ## 🎨 Core Functionalities
 
 ### For Actors
+
 - Create compelling video reels
 - Maintain availability calendar
 - Apply for roles directly
@@ -181,6 +191,7 @@ docker-compose up -d
 - Manage multiple projects
 
 ### For Filmmakers
+
 - Post casting calls
 - Scout talent with advanced filters
 - Hire crew members
@@ -189,6 +200,7 @@ docker-compose up -d
 - Track project budgets
 
 ### For Service Providers
+
 - List services with pricing
 - Manage bookings
 - Build reputation through reviews
@@ -207,24 +219,28 @@ docker-compose up -d
 ## 🔄 Development Roadmap
 
 ### Phase 1: MVP (Current)
+
 - User authentication and profiles
 - Basic social features (posts, connections)
 - Simple marketplace listings
 - Messaging system
 
 ### Phase 2: Enhanced Features
+
 - Video calling for auditions
 - Advanced search and filters
 - Payment integration
 - Project management tools
 
 ### Phase 3: AI & Analytics
+
 - AI-powered talent matching
 - Content recommendations
 - Analytics dashboard
 - Automated content moderation
 
 ### Phase 4: Enterprise
+
 - Studio/Agency accounts
 - White-label solutions
 - API for third-party integrations

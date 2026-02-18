@@ -9,28 +9,34 @@ Follow these steps to get FilmHub Network running on your local machine.
 Before you begin, ensure you have the following installed:
 
 1. **Node.js** (v18 or higher)
+
    ```bash
    node --version  # Should be v18.x or higher
    ```
 
 2. **npm** or **yarn**
+
    ```bash
    npm --version
    ```
 
 3. **Docker Desktop** (Recommended for easiest setup)
+
    - Download from: https://www.docker.com/products/docker-desktop
    - Ensure Docker is running
 
 4. **Git**
+
    ```bash
    git --version
    ```
 
 5. **PostgreSQL** (if not using Docker)
+
    - Download from: https://www.postgresql.org/download/
 
 6. **Redis** (if not using Docker)
+
    - Download from: https://redis.io/download
 
 ---
@@ -49,12 +55,14 @@ cd filmhub-network
 ### Step 2: Set Up Environment Variables
 
 #### Backend
+
 ```bash
 cd backend
 cp .env.example .env
 ```
 
 Edit `backend/.env` and update at minimum:
+
 ```env
 JWT_SECRET=your-super-secret-jwt-key-CHANGE-THIS
 JWT_REFRESH_SECRET=your-super-secret-refresh-key-CHANGE-THIS
@@ -62,17 +70,20 @@ SESSION_SECRET=your-session-secret-CHANGE-THIS
 ```
 
 #### Web
+
 ```bash
 cd ../web
 cp .env.example .env.local
 ```
 
 Edit `web/.env.local`:
+
 ```env
 NEXTAUTH_SECRET=your-nextauth-secret-CHANGE-THIS
 ```
 
 #### Mobile
+
 ```bash
 cd ../mobile
 cp .env.example .env
@@ -87,6 +98,7 @@ docker-compose up -d
 ```
 
 This will start:
+
 - PostgreSQL database (port 5432)
 - Redis (port 6379)
 - MongoDB (port 27017)
@@ -122,18 +134,21 @@ If you prefer not to use Docker, follow these steps.
 ### Step 1: Install Dependencies
 
 #### Backend
+
 ```bash
 cd backend
 npm install
 ```
 
 #### Web
+
 ```bash
 cd ../web
 npm install
 ```
 
 #### Mobile
+
 ```bash
 cd ../mobile
 npm install
@@ -142,6 +157,7 @@ npm install
 ### Step 2: Start PostgreSQL
 
 #### macOS (using Homebrew)
+
 ```bash
 brew install postgresql@15
 brew services start postgresql@15
@@ -149,6 +165,7 @@ createdb filmhub_network
 ```
 
 #### Linux
+
 ```bash
 sudo apt-get install postgresql-15
 sudo systemctl start postgresql
@@ -159,12 +176,14 @@ sudo -u postgres createuser filmhub
 ### Step 3: Start Redis
 
 #### macOS
+
 ```bash
 brew install redis
 brew services start redis
 ```
 
 #### Linux
+
 ```bash
 sudo apt-get install redis-server
 sudo systemctl start redis
@@ -173,12 +192,14 @@ sudo systemctl start redis
 ### Step 4: Configure Environment Variables
 
 #### Backend (.env)
+
 ```bash
 cd backend
 cp .env.example .env
 ```
 
 Update `backend/.env`:
+
 ```env
 DATABASE_URL="postgresql://filmhub:filmhub_password@localhost:5432/filmhub_network?schema=public"
 REDIS_URL=redis://localhost:6379
@@ -188,12 +209,14 @@ SESSION_SECRET=your-session-secret-CHANGE-THIS
 ```
 
 #### Web (.env.local)
+
 ```bash
 cd ../web
 cp .env.example .env.local
 ```
 
 Update `web/.env.local`:
+
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1
 NEXT_PUBLIC_WS_URL=ws://localhost:3001
@@ -213,18 +236,21 @@ npm run db:migrate
 Open **3 separate terminal windows**:
 
 #### Terminal 1 - Backend
+
 ```bash
 cd backend
 npm run dev
 ```
 
 #### Terminal 2 - Web
+
 ```bash
 cd web
 npm run dev
 ```
 
 #### Terminal 3 - Mobile (optional)
+
 ```bash
 cd mobile
 npx expo start
@@ -246,10 +272,12 @@ npx expo start
 1. Install Xcode from App Store
 2. Install Expo Go on your iPhone from App Store
 3. Start the mobile dev server:
+
    ```bash
    cd mobile
    npx expo start
    ```
+
 4. Scan QR code with iPhone camera
 5. App will open in Expo Go
 
@@ -258,10 +286,12 @@ npx expo start
 1. Install Android Studio
 2. Install Expo Go on your Android device from Play Store
 3. Start the mobile dev server:
+
    ```bash
    cd mobile
    npx expo start
    ```
+
 4. Scan QR code with Expo Go app
 5. App will open
 
@@ -274,23 +304,28 @@ npx expo start
 For full functionality, you'll need to configure:
 
 1. **Stripe** (Payments)
+
    - Get keys from: https://stripe.com
    - Add to `backend/.env` and `web/.env.local`
 
 2. **SendGrid** (Emails)
+
    - Get API key from: https://sendgrid.com
    - Add to `backend/.env`
 
 3. **AWS S3** (File Storage)
+
    - Create bucket in AWS
    - Add credentials to `backend/.env`
 
 4. **Firebase** (Push Notifications)
+
    - Create project: https://console.firebase.google.com
    - Download service account JSON
    - Add credentials to `backend/.env`
 
 5. **OAuth Providers**
+
    - **Google:** https://console.cloud.google.com
    - **LinkedIn:** https://www.linkedin.com/developers
    - Add client IDs and secrets to `backend/.env`
@@ -300,21 +335,25 @@ For full functionality, you'll need to configure:
 ## ✅ Verify Installation
 
 ### 1. Check Backend
+
 ```bash
 curl http://localhost:3000/health
 # Should return: {"status":"ok"}
 ```
 
 ### 2. Check Database
+
 ```bash
 docker-compose exec backend npm run db:studio
 # Opens Prisma Studio at http://localhost:5555
 ```
 
 ### 3. Check Web App
+
 Visit http://localhost:3002 - you should see the landing page
 
 ### 4. Check API Docs
+
 Visit http://localhost:3000/api/docs - you should see Swagger UI
 
 ---
@@ -381,21 +420,25 @@ npm install
 ## 📚 Next Steps
 
 1. **Read the Documentation**
+
    - [PROJECT_SUMMARY.md](PROJECT_SUMMARY.md) - Complete project overview
    - [ARCHITECTURE.md](ARCHITECTURE.md) - Technical architecture
    - [GETTING_STARTED.md](GETTING_STARTED.md) - Usage guide
 
 2. **Explore the API**
+
    - Visit http://localhost:3000/api/docs
    - Try out the endpoints
    - Create a test user
 
 3. **Start Development**
+
    - Modify code in `backend/src/`
    - Changes will hot-reload
    - Check logs for errors
 
 4. **Run Tests**
+
    ```bash
    cd backend
    npm test
@@ -408,6 +451,7 @@ npm install
 If you encounter issues:
 
 1. Check the logs:
+
    ```bash
    # Docker logs
    docker-compose logs -f backend
@@ -428,6 +472,7 @@ If you encounter issues:
 ## 🎉 Success!
 
 If everything is working, you should see:
+
 - ✅ Backend API running on port 3000
 - ✅ Web app running on port 3002
 - ✅ Database connected

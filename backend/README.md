@@ -55,6 +55,7 @@ npm run start:prod
 ## API Endpoints
 
 ### Authentication
+
 - `POST /api/v1/auth/register` - Register new user
 - `POST /api/v1/auth/login` - Login
 - `POST /api/v1/auth/refresh` - Refresh token
@@ -62,16 +63,19 @@ npm run start:prod
 - `GET /api/v1/auth/linkedin` - LinkedIn OAuth
 
 ### Users
+
 - `GET /api/v1/users/me` - Get current user
 - `PATCH /api/v1/users/me` - Update current user
 - `GET /api/v1/users/:id` - Get user by ID
 
 ### Profiles
+
 - `GET /api/v1/profiles/:userId` - Get user profile
 - `PATCH /api/v1/profiles/:userId` - Update profile
 - `POST /api/v1/profiles/portfolio` - Add portfolio item
 
 ### Posts
+
 - `GET /api/v1/posts` - Get feed
 - `POST /api/v1/posts` - Create post
 - `GET /api/v1/posts/:id` - Get post
@@ -81,12 +85,14 @@ npm run start:prod
 - `POST /api/v1/posts/:id/comment` - Comment on post
 
 ### Connections
+
 - `GET /api/v1/connections` - Get connections
 - `POST /api/v1/connections/:userId` - Send connection request
 - `PATCH /api/v1/connections/:id` - Accept/reject request
 - `DELETE /api/v1/connections/:id` - Remove connection
 
 ### Projects
+
 - `GET /api/v1/projects` - List projects
 - `POST /api/v1/projects` - Create project
 - `GET /api/v1/projects/:id` - Get project
@@ -95,6 +101,7 @@ npm run start:prod
 - `POST /api/v1/projects/:id/casting-calls` - Create casting call
 
 ### Marketplace
+
 - `GET /api/v1/marketplace/listings` - Search listings
 - `POST /api/v1/marketplace/listings` - Create listing
 - `GET /api/v1/marketplace/listings/:id` - Get listing
@@ -103,12 +110,14 @@ npm run start:prod
 - `POST /api/v1/marketplace/reviews` - Leave review
 
 ### Messages
+
 - `GET /api/v1/messages/conversations` - Get conversations
 - `POST /api/v1/messages/conversations` - Create conversation
 - `GET /api/v1/messages/:conversationId` - Get messages
 - `POST /api/v1/messages/:conversationId` - Send message
 
 ### Notifications
+
 - `GET /api/v1/notifications` - Get notifications
 - `PATCH /api/v1/notifications/:id/read` - Mark as read
 - `PATCH /api/v1/notifications/read-all` - Mark all as read

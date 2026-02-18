@@ -119,6 +119,7 @@ mobile/
 ## Key Features
 
 ### 1. Authentication
+
 - Email/password login
 - Social login (Google)
 - Biometric authentication
@@ -126,6 +127,7 @@ mobile/
 - Auto-refresh tokens
 
 ### 2. Feed
+
 - Infinite scroll
 - Pull to refresh
 - Create posts with media
@@ -133,6 +135,7 @@ mobile/
 - Share functionality
 
 ### 3. Camera Integration
+
 - Take photos
 - Record videos
 - Access gallery
@@ -140,6 +143,7 @@ mobile/
 - Video trimming
 
 ### 4. Messaging
+
 - Real-time chat
 - Push notifications
 - Image/video sharing
@@ -147,24 +151,28 @@ mobile/
 - Typing indicators
 
 ### 5. Notifications
+
 - Push notifications
 - In-app notifications
 - Badge counts
 - Notification settings
 
 ### 6. Offline Support
+
 - Cache API responses
 - Queue failed requests
 - Sync when online
 - Offline indicators
 
 ### 7. Profile
+
 - View/edit profile
 - Upload photos/videos
 - Portfolio management
 - Skills & endorsements
 
 ### 8. Marketplace
+
 - Browse listings
 - Search & filter
 - Book services
@@ -177,10 +185,13 @@ mobile/
 1. **Node.js 18+**
 2. **npm or yarn**
 3. **Expo CLI**
+
    ```bash
    npm install -g expo-cli
    ```
+
 4. **Expo Go App**
+
    - iOS: Download from App Store
    - Android: Download from Play Store
 
@@ -220,6 +231,7 @@ npx expo start
 ```
 
 Scan the QR code with:
+
 - **iOS**: Camera app
 - **Android**: Expo Go app
 
@@ -488,21 +500,25 @@ npm run test:e2e:android
 ### EAS Build
 
 1. **Install EAS CLI**
+
    ```bash
    npm install -g eas-cli
    ```
 
 2. **Configure**
+
    ```bash
    eas build:configure
    ```
 
 3. **Build iOS**
+
    ```bash
    eas build --platform ios
    ```
 
 4. **Build Android**
+
    ```bash
    eas build --platform android
    ```

@@ -113,12 +113,14 @@ web/
 ## Key Features
 
 ### 1. Landing Page
+
 - Hero section with CTA
 - Feature highlights
 - Testimonials (planned)
 - Responsive design
 
 ### 2. Authentication
+
 - Email/password registration
 - Social login (Google, LinkedIn)
 - Email verification
@@ -126,6 +128,7 @@ web/
 - Protected routes
 
 ### 3. User Feed
+
 - Infinite scroll
 - Create posts (text, images, videos)
 - Like and comment
@@ -133,6 +136,7 @@ web/
 - Filter by connections
 
 ### 4. User Profiles
+
 - Customizable profile
 - Portfolio showcase
 - Skills & endorsements
@@ -141,6 +145,7 @@ web/
 - Verification badge
 
 ### 5. Networking
+
 - Send connection requests
 - Accept/reject requests
 - Follower/following lists
@@ -148,6 +153,7 @@ web/
 - Search users
 
 ### 6. Marketplace
+
 - Browse listings
 - Search & filter
 - Listing details
@@ -156,6 +162,7 @@ web/
 - Payment integration
 
 ### 7. Projects
+
 - Create projects
 - Post casting calls
 - Apply for roles
@@ -163,6 +170,7 @@ web/
 - Track progress
 
 ### 8. Messaging
+
 - Real-time chat
 - Group conversations
 - File sharing
@@ -170,6 +178,7 @@ web/
 - Typing indicators
 
 ### 9. Notifications
+
 - Real-time updates
 - Push notifications
 - Email notifications
@@ -436,6 +445,7 @@ docker run -p 3000:3000 filmhub-web
 ### Environment Variables for Production
 
 Set these in your deployment platform:
+
 - `NEXT_PUBLIC_API_URL`
 - `NEXTAUTH_SECRET`
 - OAuth credentials
