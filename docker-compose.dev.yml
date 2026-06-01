@@ -1,4 +1,3 @@
-version: '3.8'
 
 services:
   # PostgreSQL Database
@@ -7,7 +6,7 @@ services:
     container_name: filmhub-postgres
     environment:
       POSTGRES_USER: filmhub
-      POSTGRES_PASSWORD: filmhub_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-filmhub_password}
       POSTGRES_DB: filmhub_network
     ports:
       - "5432:5432"

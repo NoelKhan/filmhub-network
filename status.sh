@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # FilmHub Network - Status Check Script
 # Verifies that all components are properly configured

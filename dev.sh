@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # FilmHub Network - Development Server (No Docker Required)
 # This starts the backend with minimal infrastructure requirements

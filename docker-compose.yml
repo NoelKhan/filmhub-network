@@ -1,4 +1,3 @@
-version: '3.8'
 
 services:
   # PostgreSQL Database
@@ -6,9 +5,9 @@ services:
     image: postgres:15-alpine
     container_name: filmhub-postgres
     environment:
-      POSTGRES_USER: filmhub
-      POSTGRES_PASSWORD: filmhub_password
-      POSTGRES_DB: filmhub_network
+      POSTGRES_USER: ${FILMHUB_POSTGRES_USER:-filmhub}
+      POSTGRES_PASSWORD: ${FILMHUB_POSTGRES_PASSWORD:-filmhub_password}
+      POSTGRES_DB: ${FILMHUB_POSTGRES_DB:-filmhub_network}
     ports:
       - '5432:5432'
     volumes:
@@ -16,7 +15,7 @@ services:
     networks:
       - filmhub-network
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U filmhub']
+      test: ['CMD-SHELL', 'pg_isready -U ${FILMHUB_POSTGRES_USER:-filmhub}']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -42,8 +41,8 @@ services:
     image: mongo:7
     container_name: filmhub-mongodb
     environment:
-      MONGO_INITDB_ROOT_USERNAME: filmhub
-      MONGO_INITDB_ROOT_PASSWORD: filmhub_password
+      MONGO_INITDB_ROOT_USERNAME: ${FILMHUB_MONGO_USER:-filmhub}
+      MONGO_INITDB_ROOT_PASSWORD: ${FILMHUB_MONGO_PASSWORD:-filmhub_password}
     ports:
       - '27017:27017'
     volumes:
@@ -81,9 +80,9 @@ services:
         condition: service_started
     environment:
       NODE_ENV: development
-      DATABASE_URL: postgresql://filmhub:filmhub_password@postgres:5432/filmhub_network
+      DATABASE_URL: postgresql://${FILMHUB_POSTGRES_USER:-filmhub}:${FILMHUB_POSTGRES_PASSWORD:-filmhub_password}@postgres:5432/${FILMHUB_POSTGRES_DB:-filmhub_network}
       REDIS_URL: redis://redis:6379
-      MONGODB_URL: mongodb://filmhub:filmhub_password@mongodb:27017/filmhub_media
+      MONGODB_URL: mongodb://${FILMHUB_MONGO_USER:-filmhub}:${FILMHUB_MONGO_PASSWORD:-filmhub_password}@mongodb:27017/filmhub_media
       ELASTICSEARCH_NODE: http://elasticsearch:9200
     ports:
       - '3000:3000'

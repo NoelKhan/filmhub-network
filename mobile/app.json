@@ -65,8 +65,8 @@
     ],
     "scheme": "filmhub",
     "extra": {
-      "apiUrl": process.env.EXPO_PUBLIC_API_URL || "http://localhost:3000/api/v1",
-      "wsUrl": process.env.EXPO_PUBLIC_WS_URL || "ws://localhost:3001",
+      "apiUrl": "http://localhost:3000/api/v1",
+      "wsUrl": "ws://localhost:3001",
       "eas": {
         "projectId": "your-project-id"
       }
