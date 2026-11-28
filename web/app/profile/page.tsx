@@ -2,7 +2,23 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Film, MapPin, Calendar, Star, Edit2, Settings, Share2, Camera, Video, Award, Users, Briefcase, ExternalLink, Mail, Plus } from 'lucide-react';
+import {
+  Film,
+  MapPin,
+  Calendar,
+  Star,
+  Edit2,
+  Settings,
+  Share2,
+  Camera,
+  Video,
+  Award,
+  Users,
+  Briefcase,
+  ExternalLink,
+  Mail,
+  Plus,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function ProfilePage() {
@@ -15,11 +31,11 @@ export default function ProfilePage() {
     joined: 'Joined March 2022',
     avatar: '🎬',
     verified: true,
-    bio: "Emmy-nominated cinematographer with 10+ years experience in narrative filmmaking. Passionate about visual storytelling and pushing creative boundaries. Currently available for feature films and high-end commercial work.",
+    bio: 'Emmy-nominated cinematographer with 10+ years experience in narrative filmmaking. Passionate about visual storytelling and pushing creative boundaries. Currently available for feature films and high-end commercial work.',
     stats: {
       projects: 47,
       connections: 1234,
-      endorsements: 89
+      endorsements: 89,
     },
     skills: ['Cinematography', 'Directing', 'Color Grading', 'Lighting Design', 'Camera Operation', 'Post-Production'],
     equipment: ['ARRI Alexa Mini LF', 'RED Komodo', 'Sony FX6', 'DJI Ronin 4D'],
@@ -38,10 +54,25 @@ export default function ProfilePage() {
       { title: 'Silent Echoes', role: 'DP & Colorist', year: '2022', status: 'Released' },
     ],
     reviews: [
-      { author: 'Sarah Chen', role: 'Director', content: "Alex has an incredible eye for composition. Working together on 'The Last Light' was a dream.", rating: 5 },
-      { author: 'Marcus Johnson', role: 'Producer', content: 'Professional, creative, and always prepared. Highly recommend for any project.', rating: 5 },
-      { author: 'Priya Patel', role: 'Actor', content: 'Makes everyone on set feel comfortable. Great at creating the right atmosphere.', rating: 4 },
-    ]
+      {
+        author: 'Sarah Chen',
+        role: 'Director',
+        content: "Alex has an incredible eye for composition. Working together on 'The Last Light' was a dream.",
+        rating: 5,
+      },
+      {
+        author: 'Marcus Johnson',
+        role: 'Producer',
+        content: 'Professional, creative, and always prepared. Highly recommend for any project.',
+        rating: 5,
+      },
+      {
+        author: 'Priya Patel',
+        role: 'Actor',
+        content: 'Makes everyone on set feel comfortable. Great at creating the right atmosphere.',
+        rating: 4,
+      },
+    ],
   };
 
   return (
@@ -137,16 +168,14 @@ export default function ProfilePage() {
             { key: 'credits', label: 'Credits', icon: Video },
             { key: 'reviews', label: 'Reviews', icon: Star },
             { key: 'about', label: 'About', icon: Briefcase },
-          ].map(tab => {
+          ].map((tab) => {
             const Icon = tab.icon;
             return (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key as typeof activeTab)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg whitespace-nowrap transition-all ${
-                  activeTab === tab.key
-                    ? 'bg-purple-500 text-white'
-                    : 'bg-white/5 text-gray-400 hover:bg-white/10'
+                  activeTab === tab.key ? 'bg-purple-500 text-white' : 'bg-white/5 text-gray-400 hover:bg-white/10'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -159,8 +188,8 @@ export default function ProfilePage() {
         {/* Content */}
         {activeTab === 'portfolio' && (
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {profile.portfolio.map(item => (
-              <div 
+            {profile.portfolio.map((item) => (
+              <div
                 key={item.id}
                 className="aspect-video bg-white/5 rounded-xl flex items-center justify-center text-5xl hover:bg-white/10 cursor-pointer transition-all group relative overflow-hidden"
               >
@@ -168,7 +197,9 @@ export default function ProfilePage() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-all flex items-end p-4">
                   <div>
                     <p className="text-white font-semibold">{item.title}</p>
-                    <p className="text-gray-400 text-sm">{item.type} • {item.year}</p>
+                    <p className="text-gray-400 text-sm">
+                      {item.type} • {item.year}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -189,9 +220,11 @@ export default function ProfilePage() {
                   <p className="text-purple-400">{credit.role}</p>
                   <p className="text-gray-400 text-sm">{credit.year}</p>
                 </div>
-                <span className={`px-3 py-1 rounded-full text-xs ${
-                  credit.status === 'Released' ? 'bg-green-500/20 text-green-400' : 'bg-yellow-500/20 text-yellow-400'
-                }`}>
+                <span
+                  className={`px-3 py-1 rounded-full text-xs ${
+                    credit.status === 'Released' ? 'bg-green-500/20 text-green-400' : 'bg-yellow-500/20 text-yellow-400'
+                  }`}
+                >
                   {credit.status}
                 </span>
               </div>
@@ -219,7 +252,7 @@ export default function ProfilePage() {
                     ))}
                   </div>
                 </div>
-                <p className="text-gray-300">"{review.content}"</p>
+                <p className="text-gray-300">&quot;{review.content}&quot;</p>
               </div>
             ))}
           </div>
@@ -234,7 +267,7 @@ export default function ProfilePage() {
             <div className="bg-white/5 rounded-xl p-6">
               <h3 className="text-white font-semibold mb-4">Skills</h3>
               <div className="flex flex-wrap gap-2">
-                {profile.skills.map(skill => (
+                {profile.skills.map((skill) => (
                   <span key={skill} className="px-3 py-1 bg-purple-500/20 text-purple-400 rounded-full text-sm">
                     {skill}
                   </span>
@@ -244,7 +277,7 @@ export default function ProfilePage() {
             <div className="bg-white/5 rounded-xl p-6 md:col-span-2">
               <h3 className="text-white font-semibold mb-4">Equipment</h3>
               <div className="flex flex-wrap gap-2">
-                {profile.equipment.map(item => (
+                {profile.equipment.map((item) => (
                   <span key={item} className="px-3 py-1 bg-white/10 text-gray-300 rounded-full text-sm">
                     {item}
                   </span>

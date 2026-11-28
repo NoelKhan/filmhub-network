@@ -30,9 +30,9 @@ export default function ForgotPasswordPage() {
             <>
               <h1 className="text-2xl font-bold text-white text-center mb-2">Forgot Password?</h1>
               <p className="text-gray-400 text-center mb-6">
-                No worries! Enter your email and we'll send you reset instructions.
+                No worries! Enter your email and we&apos;ll send you reset instructions.
               </p>
-              
+
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <label className="text-gray-300 text-sm block mb-2">Email</label>
@@ -49,8 +49,8 @@ export default function ForgotPasswordPage() {
                   </div>
                 </div>
 
-                <Button 
-                  type="submit" 
+                <Button
+                  type="submit"
                   className="w-full py-6 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white font-semibold rounded-lg"
                 >
                   Send Reset Link
@@ -64,11 +64,12 @@ export default function ForgotPasswordPage() {
               </div>
               <h2 className="text-xl font-bold text-white mb-2">Check Your Email</h2>
               <p className="text-gray-400 mb-6">
-                We've sent a password reset link to<br />
+                We&apos;ve sent a password reset link to
+                <br />
                 <span className="text-white">{email}</span>
               </p>
               <p className="text-gray-500 text-sm">
-                Didn't receive the email?{' '}
+                Didn&apos;t receive the email?{' '}
                 <button onClick={() => setSubmitted(false)} className="text-purple-400 hover:underline">
                   Try again
                 </button>
@@ -76,10 +77,7 @@ export default function ForgotPasswordPage() {
             </div>
           )}
 
-          <Link 
-            href="/login" 
-            className="flex items-center justify-center gap-2 text-gray-400 hover:text-white mt-6"
-          >
+          <Link href="/login" className="flex items-center justify-center gap-2 text-gray-400 hover:text-white mt-6">
             <ArrowLeft className="h-4 w-4" />
             Back to Sign In
           </Link>
