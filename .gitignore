@@ -61,7 +61,6 @@ mobile/.expo-shared/
 mobile/dist/
 
 # Docker
-.dockerignore
 
 # Misc
 .cache/
