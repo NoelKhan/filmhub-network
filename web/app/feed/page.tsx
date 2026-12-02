@@ -2,7 +2,23 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Film, Home, Search, Bell, MessageCircle, Plus, Heart, MessageSquare, Share2, Bookmark, MoreHorizontal, Image, Video, FileText, Users } from 'lucide-react';
+import {
+  Film,
+  Home,
+  Search,
+  Bell,
+  MessageCircle,
+  Plus,
+  Heart,
+  MessageSquare,
+  Share2,
+  Bookmark,
+  MoreHorizontal,
+  Image as ImageIcon,
+  Video,
+  FileText,
+  Users,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface Post {
@@ -31,53 +47,54 @@ export default function FeedPage() {
     {
       id: '1',
       author: { name: 'Sarah Chen', role: 'Director', avatar: '👩‍🎬', verified: true },
-      content: "Just wrapped principal photography on 'The Last Light'! 🎬 Couldn't have done it without this incredible team. Special thanks to our DP @marcus_johnson for those stunning night shots. #FilmMaking #IndieFilm",
+      content:
+        "Just wrapped principal photography on 'The Last Light'! 🎬 Couldn't have done it without this incredible team. Special thanks to our DP @marcus_johnson for those stunning night shots. #FilmMaking #IndieFilm",
       media: { type: 'image', url: '/film-set.jpg' },
       likes: 234,
       comments: 45,
       shares: 12,
       timestamp: '2h ago',
       liked: false,
-      bookmarked: false
+      bookmarked: false,
     },
     {
       id: '2',
       author: { name: 'Marcus Johnson', role: 'Cinematographer', avatar: '📷', verified: true },
-      content: "Behind the scenes of our latest shoot. Working with the ARRI Alexa Mini LF has been a game changer. The dynamic range is incredible for low-light situations. 🎥\n\nWho else is shooting with this beauty?",
+      content:
+        'Behind the scenes of our latest shoot. Working with the ARRI Alexa Mini LF has been a game changer. The dynamic range is incredible for low-light situations. 🎥\n\nWho else is shooting with this beauty?',
       likes: 567,
       comments: 89,
       shares: 34,
       timestamp: '4h ago',
       liked: true,
-      bookmarked: true
+      bookmarked: true,
     },
     {
       id: '3',
       author: { name: 'FilmHub Network', role: 'Official', avatar: '🎬', verified: true },
-      content: "🚀 NEW FEATURE ALERT!\n\nIntroducing Project Boards - manage your film projects with our new collaboration tools. Create shooting schedules, manage crew, and track budgets all in one place.\n\nTry it now: filmhub.com/projects",
+      content:
+        '🚀 NEW FEATURE ALERT!\n\nIntroducing Project Boards - manage your film projects with our new collaboration tools. Create shooting schedules, manage crew, and track budgets all in one place.\n\nTry it now: filmhub.com/projects',
       likes: 1234,
       comments: 156,
       shares: 89,
       timestamp: '6h ago',
       liked: false,
-      bookmarked: false
+      bookmarked: false,
     },
   ]);
 
   const [newPost, setNewPost] = useState('');
 
   const toggleLike = (id: string) => {
-    setPosts(prev => prev.map(post => 
-      post.id === id 
-        ? { ...post, liked: !post.liked, likes: post.liked ? post.likes - 1 : post.likes + 1 }
-        : post
-    ));
+    setPosts((prev) =>
+      prev.map((post) =>
+        post.id === id ? { ...post, liked: !post.liked, likes: post.liked ? post.likes - 1 : post.likes + 1 } : post
+      )
+    );
   };
 
   const toggleBookmark = (id: string) => {
-    setPosts(prev => prev.map(post => 
-      post.id === id ? { ...post, bookmarked: !post.bookmarked } : post
-    ));
+    setPosts((prev) => prev.map((post) => (post.id === id ? { ...post, bookmarked: !post.bookmarked } : post)));
   };
 
   return (
@@ -90,7 +107,7 @@ export default function FeedPage() {
               <Film className="h-8 w-8 text-purple-400" />
               <span className="text-xl font-bold text-white hidden md:inline">FilmHub</span>
             </Link>
-            
+
             <nav className="flex items-center gap-1">
               <Link href="/feed" className="p-3 text-purple-400 bg-purple-500/10 rounded-xl">
                 <Home className="h-6 w-6" />
@@ -134,7 +151,7 @@ export default function FeedPage() {
               <div className="flex items-center justify-between mt-4 pt-4 border-t border-white/10">
                 <div className="flex gap-2">
                   <button className="p-2 text-gray-400 hover:text-purple-400 hover:bg-purple-500/10 rounded-lg">
-                    <Image className="h-5 w-5" />
+                    <ImageIcon className="h-5 w-5" />
                   </button>
                   <button className="p-2 text-gray-400 hover:text-purple-400 hover:bg-purple-500/10 rounded-lg">
                     <Video className="h-5 w-5" />
@@ -156,7 +173,7 @@ export default function FeedPage() {
 
         {/* Posts */}
         <div className="space-y-6">
-          {posts.map(post => (
+          {posts.map((post) => (
             <article key={post.id} className="bg-white/5 rounded-2xl p-4 border border-white/10">
               {/* Post Header */}
               <div className="flex items-start justify-between mb-4">
@@ -169,7 +186,9 @@ export default function FeedPage() {
                       {post.author.name}
                       {post.author.verified && <span className="text-blue-400 text-sm">✓</span>}
                     </p>
-                    <p className="text-gray-400 text-sm">{post.author.role} • {post.timestamp}</p>
+                    <p className="text-gray-400 text-sm">
+                      {post.author.role} • {post.timestamp}
+                    </p>
                   </div>
                 </div>
                 <button className="p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg">
@@ -191,7 +210,7 @@ export default function FeedPage() {
 
               {/* Post Actions */}
               <div className="flex items-center justify-between pt-4 border-t border-white/10">
-                <button 
+                <button
                   onClick={() => toggleLike(post.id)}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${
                     post.liked ? 'text-red-400 bg-red-500/10' : 'text-gray-400 hover:bg-white/5'
@@ -208,7 +227,7 @@ export default function FeedPage() {
                   <Share2 className="h-5 w-5" />
                   <span>{post.shares}</span>
                 </button>
-                <button 
+                <button
                   onClick={() => toggleBookmark(post.id)}
                   className={`p-2 rounded-lg transition-all ${
                     post.bookmarked ? 'text-purple-400 bg-purple-500/10' : 'text-gray-400 hover:bg-white/5'

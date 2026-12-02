@@ -2,7 +2,19 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Film, Search, Send, MoreVertical, Phone, Video, Info, Image, Smile, Paperclip, ChevronLeft } from 'lucide-react';
+import {
+  Film,
+  Search,
+  Send,
+  MoreVertical,
+  Phone,
+  Video,
+  Info,
+  Image as ImageIcon,
+  Smile,
+  Paperclip,
+  ChevronLeft,
+} from 'lucide-react';
 
 interface Message {
   id: string;
@@ -39,13 +51,28 @@ export default function MessagesPage() {
       unread: 2,
       online: true,
       messages: [
-        { id: '1', content: 'Hey! I saw your cinematography reel, amazing work!', sender: 'them', timestamp: '10:30 AM' },
+        {
+          id: '1',
+          content: 'Hey! I saw your cinematography reel, amazing work!',
+          sender: 'them',
+          timestamp: '10:30 AM',
+        },
         { id: '2', content: 'Thanks so much! I really appreciate that.', sender: 'me', timestamp: '10:32 AM' },
-        { id: '3', content: "I'm working on a new indie film and would love to collaborate", sender: 'them', timestamp: '10:33 AM' },
+        {
+          id: '3',
+          content: "I'm working on a new indie film and would love to collaborate",
+          sender: 'them',
+          timestamp: '10:33 AM',
+        },
         { id: '4', content: "That sounds exciting! What's the project about?", sender: 'me', timestamp: '10:35 AM' },
-        { id: '5', content: "It's a psychological thriller set in a small town. Very atmospheric.", sender: 'them', timestamp: '10:36 AM' },
+        {
+          id: '5',
+          content: "It's a psychological thriller set in a small town. Very atmospheric.",
+          sender: 'them',
+          timestamp: '10:36 AM',
+        },
         { id: '6', content: 'Let me know when you can meet!', sender: 'them', timestamp: '10:38 AM' },
-      ]
+      ],
     },
     {
       id: '2',
@@ -58,9 +85,9 @@ export default function MessagesPage() {
       online: true,
       messages: [
         { id: '1', content: 'Have you worked with the Alexa Mini LF?', sender: 'me', timestamp: '9:15 AM' },
-        { id: '2', content: 'Yes! It\'s my go-to camera now', sender: 'them', timestamp: '9:20 AM' },
+        { id: '2', content: "Yes! It's my go-to camera now", sender: 'them', timestamp: '9:20 AM' },
         { id: '3', content: 'The ARRI specs look great', sender: 'them', timestamp: '9:22 AM' },
-      ]
+      ],
     },
     {
       id: '3',
@@ -71,7 +98,7 @@ export default function MessagesPage() {
       timestamp: '3h ago',
       unread: 0,
       online: false,
-      messages: []
+      messages: [],
     },
     {
       id: '4',
@@ -82,31 +109,36 @@ export default function MessagesPage() {
       timestamp: '5h ago',
       unread: 5,
       online: false,
-      messages: []
+      messages: [],
     },
   ]);
 
-  const activeChat = conversations.find(c => c.id === activeConversation);
+  const activeChat = conversations.find((c) => c.id === activeConversation);
 
   const sendMessage = () => {
     if (!newMessage.trim() || !activeConversation) return;
-    
-    setConversations(prev => prev.map(conv => {
-      if (conv.id === activeConversation) {
-        return {
-          ...conv,
-          messages: [...conv.messages, {
-            id: Date.now().toString(),
-            content: newMessage,
-            sender: 'me',
-            timestamp: 'Just now'
-          }],
-          lastMessage: newMessage,
-          timestamp: 'Just now'
-        };
-      }
-      return conv;
-    }));
+
+    setConversations((prev) =>
+      prev.map((conv) => {
+        if (conv.id === activeConversation) {
+          return {
+            ...conv,
+            messages: [
+              ...conv.messages,
+              {
+                id: Date.now().toString(),
+                content: newMessage,
+                sender: 'me',
+                timestamp: 'Just now',
+              },
+            ],
+            lastMessage: newMessage,
+            timestamp: 'Just now',
+          };
+        }
+        return conv;
+      })
+    );
     setNewMessage('');
   };
 
@@ -119,13 +151,17 @@ export default function MessagesPage() {
             <Film className="h-8 w-8 text-purple-400" />
             <span className="text-xl font-bold text-white">Messages</span>
           </Link>
-          <Link href="/feed" className="text-purple-400 text-sm">Back to Feed</Link>
+          <Link href="/feed" className="text-purple-400 text-sm">
+            Back to Feed
+          </Link>
         </div>
       </header>
 
       <div className="flex-1 flex overflow-hidden">
         {/* Conversations List */}
-        <div className={`w-full md:w-80 border-r border-white/10 flex flex-col ${activeConversation ? 'hidden md:flex' : 'flex'}`}>
+        <div
+          className={`w-full md:w-80 border-r border-white/10 flex flex-col ${activeConversation ? 'hidden md:flex' : 'flex'}`}
+        >
           {/* Search */}
           <div className="p-4">
             <div className="relative">
@@ -142,7 +178,7 @@ export default function MessagesPage() {
 
           {/* Conversations */}
           <div className="flex-1 overflow-y-auto">
-            {conversations.map(conv => (
+            {conversations.map((conv) => (
               <button
                 key={conv.id}
                 onClick={() => setActiveConversation(conv.id)}
@@ -181,7 +217,7 @@ export default function MessagesPage() {
             {/* Chat Header */}
             <div className="p-4 border-b border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <button 
+                <button
                   onClick={() => setActiveConversation(null)}
                   className="md:hidden p-2 text-gray-400 hover:text-white"
                 >
@@ -192,9 +228,7 @@ export default function MessagesPage() {
                 </div>
                 <div>
                   <p className="text-white font-semibold">{activeChat.name}</p>
-                  <p className="text-gray-400 text-sm">
-                    {activeChat.online ? '🟢 Online' : 'Offline'}
-                  </p>
+                  <p className="text-gray-400 text-sm">{activeChat.online ? '🟢 Online' : 'Offline'}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -212,16 +246,13 @@ export default function MessagesPage() {
 
             {/* Messages */}
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
-              {activeChat.messages.map(msg => (
-                <div
-                  key={msg.id}
-                  className={`flex ${msg.sender === 'me' ? 'justify-end' : 'justify-start'}`}
-                >
-                  <div className={`max-w-[70%] ${
-                    msg.sender === 'me' 
-                      ? 'bg-purple-500 text-white' 
-                      : 'bg-white/10 text-white'
-                  } rounded-2xl px-4 py-2`}>
+              {activeChat.messages.map((msg) => (
+                <div key={msg.id} className={`flex ${msg.sender === 'me' ? 'justify-end' : 'justify-start'}`}>
+                  <div
+                    className={`max-w-[70%] ${
+                      msg.sender === 'me' ? 'bg-purple-500 text-white' : 'bg-white/10 text-white'
+                    } rounded-2xl px-4 py-2`}
+                  >
                     <p>{msg.content}</p>
                     <p className={`text-xs mt-1 ${msg.sender === 'me' ? 'text-purple-200' : 'text-gray-400'}`}>
                       {msg.timestamp}
@@ -238,7 +269,7 @@ export default function MessagesPage() {
                   <Paperclip className="h-5 w-5" />
                 </button>
                 <button className="p-2 text-gray-400 hover:text-white">
-                  <Image className="h-5 w-5" />
+                  <ImageIcon className="h-5 w-5" />
                 </button>
                 <input
                   type="text"
@@ -251,10 +282,7 @@ export default function MessagesPage() {
                 <button className="p-2 text-gray-400 hover:text-white">
                   <Smile className="h-5 w-5" />
                 </button>
-                <button 
-                  onClick={sendMessage}
-                  className="p-2 bg-purple-500 text-white rounded-full hover:bg-purple-400"
-                >
+                <button onClick={sendMessage} className="p-2 bg-purple-500 text-white rounded-full hover:bg-purple-400">
                   <Send className="h-5 w-5" />
                 </button>
               </div>
