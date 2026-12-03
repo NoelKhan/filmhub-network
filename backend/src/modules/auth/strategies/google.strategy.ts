@@ -8,22 +8,17 @@ import { AuthService } from '../auth.service';
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
   constructor(
     private readonly configService: ConfigService,
-    private readonly authService: AuthService,
+    private readonly authService: AuthService
   ) {
     super({
-      clientID: configService.get<string>('google.clientId'),
-      clientSecret: configService.get<string>('google.clientSecret'),
-      callbackURL: configService.get<string>('google.callbackUrl'),
+      clientID: configService.getOrThrow<string>('oauth.google.clientId'),
+      clientSecret: configService.getOrThrow<string>('oauth.google.clientSecret'),
+      callbackURL: configService.getOrThrow<string>('oauth.google.callbackURL'),
       scope: ['email', 'profile'],
     });
   }
 
-  async validate(
-    accessToken: string,
-    refreshToken: string,
-    profile: Profile,
-    done: VerifyCallback,
-  ) {
+  async validate(accessToken: string, refreshToken: string, profile: Profile, done: VerifyCallback) {
     try {
       const { emails, displayName, photos, id } = profile;
       const email = emails?.[0]?.value;
