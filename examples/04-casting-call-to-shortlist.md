@@ -45,7 +45,8 @@ curl -s -X GET localhost:4000/api/casting \
       "myApplication": {
         "id": 3,
         "status": "submitted"
-      }
+      },
+      "saved": false
     },
     {
       "id": 1,
@@ -63,14 +64,120 @@ curl -s -X GET localhost:4000/api/casting \
       },
       "isOwner": false,
       "applicationCount": 2,
-      "myApplication": null
+      "myApplication": null,
+      "saved": false
     },
     "… 1 more"
-  ]
+  ],
+  "next": null
 }
 ```
 
-## 4.2 Mara (owner of Paper Moons Over Kettle Bay) posts a new call.
+## 4.2 Narrow the list: shooting in Sydney (any part of the location, any case), a feature, closing within 90 days. Filters combine; `format` must be a production format.
+
+```bash
+curl -s -X GET 'localhost:4000/api/casting?location=sydney&format=feature&closingWithin=90' \
+  -H "Authorization: Bearer $DEV_OKONKWO_TOKEN"
+```
+
+`200`
+
+```json
+{
+  "castingCalls": [
+    {
+      "id": 1,
+      "roleName": "Nell Arden (lead, 25-35)",
+      "description": "The captain's daughter. Dry, guarded, funny when cornered. Shoots six weeks from late March in Sydney. Paid, award rates.",
+      "closesOn": "2027-02-15",
+      "open": true,
+      "createdAt": "2026-11-23T12:41:00.000Z",
+      "production": {
+        "id": 1,
+        "title": "Paper Moons Over Kettle Bay",
+        "format": "feature",
+        "status": "pre-production",
+        "location": "Sydney"
+      },
+      "isOwner": false,
+      "applicationCount": 2,
+      "myApplication": null,
+      "saved": false
+    },
+    "… 1 more"
+  ],
+  "next": null
+}
+```
+
+## 4.3 Save a call to come back to. Saving twice is fine; `DELETE` the same path to unsave.
+
+```bash
+curl -s -X POST localhost:4000/api/casting/2/save \
+  -H "Authorization: Bearer $DEV_OKONKWO_TOKEN"
+```
+
+`200`
+
+```json
+{
+  "id": 2,
+  "roleName": "Old Pip (supporting, 60+)",
+  "description": "The deckhand who never left. Two shoot days. Paid.",
+  "closesOn": "2027-02-28",
+  "open": true,
+  "createdAt": "2026-11-23T12:58:00.000Z",
+  "production": {
+    "id": 1,
+    "title": "Paper Moons Over Kettle Bay",
+    "format": "feature",
+    "status": "pre-production",
+    "location": "Sydney"
+  },
+  "isOwner": false,
+  "applicationCount": 0,
+  "myApplication": null,
+  "saved": true
+}
+```
+
+## 4.4 My saved calls.
+
+```bash
+curl -s -X GET 'localhost:4000/api/casting?saved=1' \
+  -H "Authorization: Bearer $DEV_OKONKWO_TOKEN"
+```
+
+`200`
+
+```json
+{
+  "castingCalls": [
+    {
+      "id": 2,
+      "roleName": "Old Pip (supporting, 60+)",
+      "description": "The deckhand who never left. Two shoot days. Paid.",
+      "closesOn": "2027-02-28",
+      "open": true,
+      "createdAt": "2026-11-23T12:58:00.000Z",
+      "production": {
+        "id": 1,
+        "title": "Paper Moons Over Kettle Bay",
+        "format": "feature",
+        "status": "pre-production",
+        "location": "Sydney"
+      },
+      "isOwner": false,
+      "applicationCount": 0,
+      "myApplication": null,
+      "saved": true
+    }
+  ],
+  "next": null
+}
+```
+
+## 4.5 Mara (owner of Paper Moons Over Kettle Bay) posts a new call.
 
 ```bash
 curl -s -X POST localhost:4000/api/casting \
@@ -87,7 +194,7 @@ curl -s -X POST localhost:4000/api/casting \
   "description": "One morning on the water. Bring a coat.",
   "closesOn": "2027-03-01",
   "open": true,
-  "createdAt": "2026-12-07T09:00:11.000Z",
+  "createdAt": "2026-12-07T09:00:21.000Z",
   "production": {
     "id": 1,
     "title": "Paper Moons Over Kettle Bay",
@@ -97,11 +204,12 @@ curl -s -X POST localhost:4000/api/casting \
   },
   "isOwner": true,
   "applicationCount": 0,
-  "myApplication": null
+  "myApplication": null,
+  "saved": false
 }
 ```
 
-## 4.3 Dev applies.
+## 4.6 Dev applies.
 
 ```bash
 curl -s -X POST localhost:4000/api/casting/4/applications \
@@ -121,7 +229,7 @@ curl -s -X POST localhost:4000/api/casting/4/applications \
 }
 ```
 
-## 4.4 Applying twice is refused.
+## 4.7 Applying twice is refused.
 
 ```bash
 curl -s -X POST localhost:4000/api/casting/4/applications \
@@ -138,7 +246,7 @@ curl -s -X POST localhost:4000/api/casting/4/applications \
 }
 ```
 
-## 4.5 Only the owner can see who applied.
+## 4.8 Only the owner can see who applied.
 
 ```bash
 curl -s -X GET localhost:4000/api/casting/4/applications \
@@ -154,7 +262,7 @@ curl -s -X GET localhost:4000/api/casting/4/applications \
 }
 ```
 
-## 4.6 The owner can.
+## 4.9 The owner can.
 
 ```bash
 curl -s -X GET localhost:4000/api/casting/4/applications \
@@ -171,7 +279,7 @@ curl -s -X GET localhost:4000/api/casting/4/applications \
       "note": "I get seasick but I will power through.",
       "reelUrl": "https://example.com/reels/dev-okonkwo-voice",
       "status": "submitted",
-      "createdAt": "2026-12-07T09:00:15.000Z",
+      "createdAt": "2026-12-07T09:00:25.000Z",
       "applicant": {
         "id": 4,
         "handle": "dev-okonkwo",
@@ -185,7 +293,7 @@ curl -s -X GET localhost:4000/api/casting/4/applications \
 }
 ```
 
-## 4.7 Shortlist the application.
+## 4.10 Shortlist the application.
 
 ```bash
 curl -s -X PATCH localhost:4000/api/applications/4 \
@@ -202,7 +310,7 @@ curl -s -X PATCH localhost:4000/api/applications/4 \
 }
 ```
 
-## 4.8 Dev sees the new status in their applications.
+## 4.11 Dev sees the new status in their applications.
 
 ```bash
 curl -s -X GET localhost:4000/api/applications \
@@ -217,7 +325,7 @@ curl -s -X GET localhost:4000/api/applications \
     {
       "id": 4,
       "status": "shortlisted",
-      "createdAt": "2026-12-07T09:00:15.000Z",
+      "createdAt": "2026-12-07T09:00:25.000Z",
       "callId": 4,
       "roleName": "Ferry passenger (featured extra)",
       "productionTitle": "Paper Moons Over Kettle Bay"

@@ -1,6 +1,9 @@
 import {
   currentUserId,
   nowIso,
+  pageLimit,
+  pageOf,
+  readCursor,
   requireUserId,
   userByHandle,
   userById,
@@ -44,13 +47,14 @@ function mustFind(ctx: Context, handle: string): UserRow {
 }
 
 export function registerProfiles(r: Router, ctx: Context): void {
-  // Directory with optional search (?q= name/headline/role) and filters (?kind=cast|crew, ?role=Gaffer).
+  // Directory with optional search (?q= name/headline/role) and filters (?kind=cast|crew, ?role=Gaffer),
+  // by name. Pages with ?limit= and ?cursor=.
   r.get('/api/profiles', (req) => {
     const q = (req.query.get('q') ?? '').trim();
     const kind = req.query.get('kind');
     const role = (req.query.get('role') ?? '').trim();
     const where: string[] = [];
-    const args: string[] = [];
+    const args: (string | number)[] = [];
     if (q) {
       where.push(
         '(u.name LIKE ? OR u.headline LIKE ? OR u.handle LIKE ? OR EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role LIKE ?))',
@@ -65,18 +69,22 @@ export function registerProfiles(r: Router, ctx: Context): void {
       where.push('EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role = ? COLLATE NOCASE)');
       args.push(role);
     }
+    const cursor = readCursor(req, ['s', 'n']);
+    if (cursor) {
+      where.push('(u.name > ? OR (u.name = ? AND u.id > ?))');
+      args.push(cursor[0], cursor[0], cursor[1]);
+    }
+    const limit = pageLimit(req);
     const rows = ctx.db
       .prepare(
-        `SELECT u.* FROM users u ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY u.name LIMIT 100`,
+        `SELECT u.*, (SELECT json_group_array(role) FROM (SELECT role FROM user_roles WHERE user_id = u.id ORDER BY role)) AS roles_json
+         FROM users u ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY u.name, u.id LIMIT ?`,
       )
-      .all(...args) as unknown as UserRow[];
+      .all(...args, limit + 1) as unknown as (UserRow & { roles_json: string })[];
+    const { page, next } = pageOf(rows, limit, (u) => [u.name, u.id]);
     return {
-      profiles: rows.map((u) => ({
-        ...userCard(u),
-        roles: (
-          ctx.db.prepare('SELECT role FROM user_roles WHERE user_id = ? ORDER BY role').all(u.id) as { role: string }[]
-        ).map((x) => x.role),
-      })),
+      profiles: page.map((u) => ({ ...userCard(u), roles: JSON.parse(u.roles_json) as string[] })),
+      next,
     };
   });
 

@@ -1,6 +1,9 @@
 // Shapes of the API responses the web app uses (see ../../examples for real ones).
 export type Kind = 'cast' | 'crew';
 
+/** Production formats, as the API accepts them. */
+export const FORMATS = ['feature', 'short', 'series', 'commercial', 'music-video', 'theatre'] as const;
+
 export interface Card {
   id: number;
   handle: string;
@@ -70,6 +73,7 @@ export interface CastingCall {
   isOwner: boolean;
   applicationCount: number;
   myApplication: { id: number; status: string } | null;
+  saved: boolean;
 }
 
 export interface Application {

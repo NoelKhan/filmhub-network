@@ -168,7 +168,16 @@ const WALKTHROUGHS: Walkthrough[] = [
     intro:
       'A production (feature, short, series, commercial, music video or theatre) has an owner, a status and a crew list. Only the owner can change it.',
     steps: [
-      { say: 'All productions, newest first.', method: 'GET', path: '/api/productions' },
+      {
+        say: 'Productions, newest first. Every list pages the same way: `?limit=` (1-50, default 20) and the `next` cursor from the previous page.',
+        method: 'GET',
+        path: '/api/productions?limit=2',
+      },
+      {
+        say: 'The next page; `next: null` means it is the last.',
+        method: 'GET',
+        path: '/api/productions?limit=2&cursor=WzJd',
+      },
       { say: 'One production with its crew and casting calls.', method: 'GET', path: '/api/productions/1' },
       {
         say: 'Start a new production. The owner joins the crew with `ownerRole` (default Producer).',
@@ -207,6 +216,20 @@ const WALKTHROUGHS: Walkthrough[] = [
       "A production's owner posts casting calls; anyone else can apply once per call with a note and a reel link. The owner sees the applications and shortlists or declines them.",
     steps: [
       { say: 'Open calls, soonest closing first.', method: 'GET', path: '/api/casting', as: 'dev-okonkwo', keep: 2 },
+      {
+        say: 'Narrow the list: shooting in Sydney (any part of the location, any case), a feature, closing within 90 days. Filters combine; `format` must be a production format.',
+        method: 'GET',
+        path: '/api/casting?location=sydney&format=feature&closingWithin=90',
+        as: 'dev-okonkwo',
+        keep: 1,
+      },
+      {
+        say: 'Save a call to come back to. Saving twice is fine; `DELETE` the same path to unsave.',
+        method: 'POST',
+        path: '/api/casting/2/save',
+        as: 'dev-okonkwo',
+      },
+      { say: 'My saved calls.', method: 'GET', path: '/api/casting?saved=1', as: 'dev-okonkwo' },
       {
         say: 'Mara (owner of Paper Moons Over Kettle Bay) posts a new call.',
         method: 'POST',
@@ -348,7 +371,9 @@ function tidy(value: unknown, keep?: number): unknown {
 }
 
 function curl(step: Step): string {
-  const parts = [`curl -s -X ${step.method} localhost:4000${step.path}`];
+  // Quote URLs with a query string so the shell leaves ? and & alone.
+  const url = `localhost:4000${step.path}`;
+  const parts = [`curl -s -X ${step.method} ${/[?&]/.test(url) ? `'${url}'` : url}`];
   if (step.as) parts.push(`-H "Authorization: Bearer $${step.as.replace(/-/g, '_').toUpperCase()}_TOKEN"`);
   if (step.body) parts.push(`-H 'content-type: application/json' -d '${JSON.stringify(step.body)}'`);
   const one = parts.join(' \\\n  ');

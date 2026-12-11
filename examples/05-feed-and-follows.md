@@ -15,7 +15,7 @@ JUNIPER_ASHBY_TOKEN=$(curl -s -X POST localhost:4000/api/auth/login -H 'content-
 ## 5.1 Juniper's feed: she follows Mara, Bea and Teo.
 
 ```bash
-curl -s -X GET localhost:4000/api/feed?limit=3 \
+curl -s -X GET 'localhost:4000/api/feed?limit=3' \
   -H "Authorization: Bearer $JUNIPER_ASHBY_TOKEN"
 ```
 
@@ -71,7 +71,7 @@ curl -s -X GET localhost:4000/api/feed?limit=3 \
 ## 5.2 Next page.
 
 ```bash
-curl -s -X GET localhost:4000/api/feed?limit=3&before=2 \
+curl -s -X GET 'localhost:4000/api/feed?limit=3&before=2' \
   -H "Authorization: Bearer $JUNIPER_ASHBY_TOKEN"
 ```
 
@@ -163,7 +163,7 @@ curl -s -X POST localhost:4000/api/posts \
 ## 5.5 Sasha's post now shows up in the feed, under the new one.
 
 ```bash
-curl -s -X GET localhost:4000/api/feed?limit=3 \
+curl -s -X GET 'localhost:4000/api/feed?limit=3' \
   -H "Authorization: Bearer $JUNIPER_ASHBY_TOKEN"
 ```
 

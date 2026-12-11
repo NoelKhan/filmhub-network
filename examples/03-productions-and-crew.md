@@ -14,10 +14,10 @@ FELIX_ODUYA_TOKEN=$(curl -s -X POST localhost:4000/api/auth/login -H 'content-ty
   -d '{"email":"felix-oduya@filmhub.test","password":"filmhub-demo"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
 ```
 
-## 3.1 All productions, newest first.
+## 3.1 Productions, newest first. Every list pages the same way: `?limit=` (1-50, default 20) and the `next` cursor from the previous page.
 
 ```bash
-curl -s -X GET localhost:4000/api/productions
+curl -s -X GET 'localhost:4000/api/productions?limit=2'
 ```
 
 `200`
@@ -58,7 +58,23 @@ curl -s -X GET localhost:4000/api/productions
         "headline": "Producer, gets small films made on time",
         "location": "Sydney"
       }
-    },
+    }
+  ],
+  "next": "WzJd"
+}
+```
+
+## 3.2 The next page; `next: null` means it is the last.
+
+```bash
+curl -s -X GET 'localhost:4000/api/productions?limit=2&cursor=WzJd'
+```
+
+`200`
+
+```json
+{
+  "productions": [
     {
       "id": 1,
       "title": "Paper Moons Over Kettle Bay",
@@ -76,11 +92,12 @@ curl -s -X GET localhost:4000/api/productions
         "location": "Sydney"
       }
     }
-  ]
+  ],
+  "next": null
 }
 ```
 
-## 3.2 One production with its crew and casting calls.
+## 3.3 One production with its crew and casting calls.
 
 ```bash
 curl -s -X GET localhost:4000/api/productions/1
@@ -184,7 +201,7 @@ curl -s -X GET localhost:4000/api/productions/1
 }
 ```
 
-## 3.3 Start a new production. The owner joins the crew with `ownerRole` (default Producer).
+## 3.4 Start a new production. The owner joins the crew with `ownerRole` (default Producer).
 
 ```bash
 curl -s -X POST localhost:4000/api/productions \
@@ -229,7 +246,7 @@ curl -s -X POST localhost:4000/api/productions \
 }
 ```
 
-## 3.4 Add crew by handle.
+## 3.5 Add crew by handle.
 
 ```bash
 curl -s -X POST localhost:4000/api/productions/4/crew \
@@ -286,7 +303,7 @@ curl -s -X POST localhost:4000/api/productions/4/crew \
 }
 ```
 
-## 3.5 Someone who isn't the owner can't.
+## 3.6 Someone who isn't the owner can't.
 
 ```bash
 curl -s -X POST localhost:4000/api/productions/4/crew \

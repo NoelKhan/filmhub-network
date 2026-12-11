@@ -2,7 +2,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import type { Card } from '@/lib/types';
-import { useLoad } from '@/lib/useLoad';
+import { LoadMore } from '@/components/LoadMore';
+import { usePaged } from '@/lib/usePaged';
 
 type Row = Card & { roles: string[] };
 
@@ -12,7 +13,7 @@ export default function PeoplePage() {
   const params = new URLSearchParams();
   if (q.trim()) params.set('q', q.trim());
   if (kind) params.set('kind', kind);
-  const { data } = useLoad<{ profiles: Row[] }>(`/api/profiles?${params}`);
+  const { items, next, more } = usePaged<Row>(`/api/profiles?${params}`, 'profiles');
   return (
     <section>
       <h1>People</h1>
@@ -31,7 +32,7 @@ export default function PeoplePage() {
         </label>
       </div>
       <ul className="grid" aria-label="People">
-        {data?.profiles.map((p) => (
+        {items?.map((p) => (
           <li key={p.handle} className="card">
             <Link href={`/people/${p.handle}`}>
               <strong>{p.name}</strong>
@@ -44,7 +45,8 @@ export default function PeoplePage() {
           </li>
         ))}
       </ul>
-      {data && data.profiles.length === 0 && <p className="muted">Nobody matches that search.</p>}
+      {items && items.length === 0 && <p className="muted">Nobody matches that search.</p>}
+      <LoadMore next={next} onMore={more} />
     </section>
   );
 }

@@ -68,7 +68,7 @@ curl -s -X GET localhost:4000/api/profiles/juniper-ashby
 ## 2.2 Find crew by role. `q` searches names, headlines, handles and roles; `kind` and `role` filter.
 
 ```bash
-curl -s -X GET localhost:4000/api/profiles?role=Cinematographer
+curl -s -X GET 'localhost:4000/api/profiles?role=Cinematographer'
 ```
 
 `200`
@@ -85,7 +85,8 @@ curl -s -X GET localhost:4000/api/profiles?role=Cinematographer
       "location": "Melbourne",
       "roles": ["Camera Operator", "Cinematographer"]
     }
-  ]
+  ],
+  "next": null
 }
 ```
 

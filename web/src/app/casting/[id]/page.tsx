@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ApplicationsList } from '@/components/ApplicationsList';
 import { ApplyForm } from '@/components/ApplyForm';
+import { SaveToggle } from '@/components/SaveToggle';
 import { useSession } from '@/lib/session';
 import type { Application, CastingCall } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
@@ -37,7 +38,17 @@ export default function CastingCallPage() {
           <Link href={`/productions/${c.production.id}`}>{c.production.title}</Link> · {c.production.format} ·{' '}
           {c.production.location}
         </p>
-        <h1>{c.roleName}</h1>
+        <div className="card-head">
+          <h1>{c.roleName}</h1>
+          {user && (
+            <SaveToggle
+              callId={c.id}
+              roleName={c.roleName}
+              saved={c.saved}
+              onChange={(saved) => setData({ ...c, saved })}
+            />
+          )}
+        </div>
         <p>{c.description}</p>
         <p className="muted">
           {c.open ? `Closes ${c.closesOn}` : 'Closed'} · {c.applicationCount} applied

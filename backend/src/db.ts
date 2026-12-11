@@ -78,6 +78,13 @@ CREATE TABLE IF NOT EXISTS applications (
   created_at TEXT NOT NULL,
   UNIQUE (casting_call_id, user_id)
 );
+CREATE TABLE IF NOT EXISTS saved_calls (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  casting_call_id INTEGER NOT NULL REFERENCES casting_calls(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, casting_call_id)
+);
+CREATE INDEX IF NOT EXISTS casting_calls_closing ON casting_calls(closes_on, id);
 CREATE TABLE IF NOT EXISTS follows (
   follower_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   followee_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

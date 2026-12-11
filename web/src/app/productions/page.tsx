@@ -4,10 +4,10 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
-import type { Production, ProductionCard } from '@/lib/types';
-import { useLoad } from '@/lib/useLoad';
+import { FORMATS, type Production, type ProductionCard } from '@/lib/types';
+import { LoadMore } from '@/components/LoadMore';
+import { usePaged } from '@/lib/usePaged';
 
-const FORMATS = ['feature', 'short', 'series', 'commercial', 'music-video', 'theatre'];
 const STATUSES = ['development', 'pre-production', 'shooting', 'post', 'released'];
 
 function NewProduction() {
@@ -72,13 +72,13 @@ function NewProduction() {
 
 export default function ProductionsPage() {
   const { user } = useSession();
-  const { data } = useLoad<{ productions: ProductionCard[] }>('/api/productions');
+  const { items, next, more } = usePaged<ProductionCard>('/api/productions', 'productions');
   return (
     <section>
       <h1>Productions</h1>
       {user && <NewProduction />}
       <ul className="grid" aria-label="Productions">
-        {data?.productions.map((p) => (
+        {items?.map((p) => (
           <li key={p.id} className="card">
             <p className="kind">
               {p.format} · {p.status}
@@ -94,6 +94,7 @@ export default function ProductionsPage() {
           </li>
         ))}
       </ul>
+      <LoadMore next={next} onMore={more} />
     </section>
   );
 }

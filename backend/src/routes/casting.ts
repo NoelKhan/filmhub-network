@@ -1,7 +1,17 @@
-import { nowIso, requireUserId, userCard, currentUserId, type Context, type UserRow } from '../context.ts';
+import {
+  currentUserId,
+  nowIso,
+  pageLimit,
+  pageOf,
+  readCursor,
+  requireUserId,
+  userCard,
+  type Context,
+  type UserRow,
+} from '../context.ts';
 import { conflict, forbidden, notFound, type Router } from '../http.ts';
 import * as v from '../validate.ts';
-import { getProduction } from './productions.ts';
+import { FORMATS, getProduction } from './productions.ts';
 
 interface CallRow {
   id: number;
@@ -22,18 +32,33 @@ function getCall(ctx: Context, id: number): CallRow {
 }
 
 /** A call is open when its status is open and its closing date has not passed. */
-const isOpen = (ctx: Context, c: CallRow) => c.status === 'open' && c.closes_on >= nowIso(ctx).slice(0, 10);
+const isOpen = (ctx: Context, c: CallRow) => c.status === 'open' && c.closes_on >= today(ctx);
+const today = (ctx: Context) => nowIso(ctx).slice(0, 10);
 
-function callView(ctx: Context, c: CallRow, viewerId: number | null) {
-  const p = getProduction(ctx, c.production_id);
-  const applied = viewerId
-    ? (ctx.db
-        .prepare('SELECT id, status FROM applications WHERE casting_call_id = ? AND user_id = ?')
-        .get(c.id, viewerId) as { id: number; status: string } | undefined)
-    : undefined;
-  const count = ctx.db.prepare('SELECT COUNT(*) AS n FROM applications WHERE casting_call_id = ?').get(c.id) as {
-    n: number;
-  };
+/** A call joined with its production, its application count and the viewer's own state, in one query. */
+interface CallListRow extends CallRow {
+  p_title: string;
+  p_format: string;
+  p_status: string;
+  p_location: string;
+  p_owner: number;
+  app_count: number;
+  my_app_id: number | null;
+  my_app_status: string | null;
+  is_saved: number;
+}
+
+const CALL_SELECT = `
+  SELECT c.*, p.title AS p_title, p.format AS p_format, p.status AS p_status, p.location AS p_location,
+    p.owner_id AS p_owner,
+    (SELECT COUNT(*) FROM applications a WHERE a.casting_call_id = c.id) AS app_count,
+    mine.id AS my_app_id, mine.status AS my_app_status,
+    EXISTS (SELECT 1 FROM saved_calls s WHERE s.casting_call_id = c.id AND s.user_id = :viewer) AS is_saved
+  FROM casting_calls c
+  JOIN productions p ON p.id = c.production_id
+  LEFT JOIN applications mine ON mine.casting_call_id = c.id AND mine.user_id = :viewer`;
+
+function callView(ctx: Context, c: CallListRow, viewerId: number | null) {
   return {
     id: c.id,
     roleName: c.role_name,
@@ -41,25 +66,104 @@ function callView(ctx: Context, c: CallRow, viewerId: number | null) {
     closesOn: c.closes_on,
     open: isOpen(ctx, c),
     createdAt: c.created_at,
-    production: { id: p.id, title: p.title, format: p.format, status: p.status, location: p.location },
-    isOwner: viewerId === p.owner_id,
-    applicationCount: count.n,
-    myApplication: applied ?? null,
+    production: {
+      id: c.production_id,
+      title: c.p_title,
+      format: c.p_format,
+      status: c.p_status,
+      location: c.p_location,
+    },
+    isOwner: viewerId === c.p_owner,
+    applicationCount: c.app_count,
+    myApplication: c.my_app_id === null ? null : { id: c.my_app_id, status: c.my_app_status },
+    saved: c.is_saved === 1,
   };
 }
 
+/** One call as the viewer sees it. */
+function viewCall(ctx: Context, id: number, viewerId: number | null) {
+  const row = ctx.db.prepare(`${CALL_SELECT} WHERE c.id = :id`).get({ viewer: viewerId ?? 0, id }) as
+    CallListRow | undefined;
+  if (!row) throw notFound('Casting call');
+  return callView(ctx, row, viewerId);
+}
+
+/** Today plus n days, as YYYY-MM-DD. */
+function daysFrom(ctx: Context, n: number): string {
+  const d = new Date(`${today(ctx)}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+const likeEscape = (s: string) => s.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+
 export function registerCasting(r: Router, ctx: Context): void {
-  // Open calls by default; ?all=1 includes closed ones.
+  // Open calls, soonest closing first. ?all=1 includes closed ones. Filters (AND):
+  // ?location= (case-insensitive, part of the production's location), ?format=, ?closingWithin=1..90 days,
+  // ?saved=1 (my saved calls; needs a token). Pages with ?limit= and ?cursor=.
   r.get('/api/casting', (req) => {
     const viewer = currentUserId(ctx, req);
-    const rows = ctx.db.prepare('SELECT * FROM casting_calls ORDER BY closes_on, id').all() as unknown as CallRow[];
-    const all = req.query.get('all') === '1';
-    return { castingCalls: rows.filter((c) => all || isOpen(ctx, c)).map((c) => callView(ctx, c, viewer)) };
+    const q = req.query;
+    const where: string[] = [];
+    const args: Record<string, string | number> = { viewer: viewer ?? 0 };
+    if (q.get('all') !== '1') {
+      where.push("c.status = 'open' AND c.closes_on >= :today");
+      args.today = today(ctx);
+    }
+    const location = (q.get('location') ?? '').trim();
+    if (location) {
+      where.push("p.location LIKE :location ESCAPE '\\'");
+      args.location = `%${likeEscape(location)}%`;
+    }
+    const format = q.get('format');
+    if (format !== null && format !== '') {
+      where.push('p.format = :format');
+      args.format = v.oneOf({ format }, 'format', FORMATS);
+    }
+    const within = q.get('closingWithin');
+    if (within !== null && within !== '') {
+      where.push('c.closes_on <= :until');
+      args.until = daysFrom(ctx, v.int({ closingWithin: Number(within) }, 'closingWithin', 1, 90));
+    }
+    if (q.get('saved') === '1') {
+      requireUserId(ctx, req);
+      where.push('is_saved = 1');
+    }
+    const cursor = readCursor(req, ['s', 'n']);
+    if (cursor) {
+      where.push('(c.closes_on > :afterDate OR (c.closes_on = :afterDate AND c.id > :afterId))');
+      args.afterDate = cursor[0];
+      args.afterId = cursor[1];
+    }
+    const limit = pageLimit(req);
+    args.take = limit + 1;
+    const rows = ctx.db
+      .prepare(
+        `${CALL_SELECT} ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY c.closes_on, c.id LIMIT :take`,
+      )
+      .all(args) as unknown as CallListRow[];
+    const { page, next } = pageOf(rows, limit, (c) => [c.closes_on, c.id]);
+    return { castingCalls: page.map((c) => callView(ctx, c, viewer)), next };
   });
 
-  r.get('/api/casting/:id', (req) =>
-    callView(ctx, getCall(ctx, v.idParam(req.params.id, 'Casting call')), currentUserId(ctx, req)),
-  );
+  // Saved calls: idempotent both ways; reply with the call as I now see it.
+  r.post('/api/casting/:id/save', (req) => {
+    const me = requireUserId(ctx, req);
+    const c = getCall(ctx, v.idParam(req.params.id, 'Casting call'));
+    ctx.db
+      .prepare('INSERT OR IGNORE INTO saved_calls (user_id, casting_call_id, created_at) VALUES (?, ?, ?)')
+      .run(me, c.id, nowIso(ctx));
+    return viewCall(ctx, c.id, me);
+  });
+
+  r.delete('/api/casting/:id/save', (req) => {
+    const me = requireUserId(ctx, req);
+    const c = getCall(ctx, v.idParam(req.params.id, 'Casting call'));
+    ctx.db.prepare('DELETE FROM saved_calls WHERE user_id = ? AND casting_call_id = ?').run(me, c.id);
+    return viewCall(ctx, c.id, me);
+  });
+
+  r.get('/api/casting/:id', (req) => viewCall(ctx, v.idParam(req.params.id, 'Casting call'), currentUserId(ctx, req)));
 
   r.post('/api/casting', (req) => {
     const me = requireUserId(ctx, req);
@@ -73,7 +177,7 @@ export function registerCasting(r: Router, ctx: Context): void {
         'INSERT INTO casting_calls (production_id, role_name, description, closes_on, created_at) VALUES (?, ?, ?, ?, ?)',
       )
       .run(p.id, roleName, description, closesOn, nowIso(ctx));
-    return { status: 201, body: callView(ctx, getCall(ctx, Number(lastInsertRowid)), me) };
+    return { status: 201, body: viewCall(ctx, Number(lastInsertRowid), me) };
   });
 
   r.post('/api/casting/:id/close', (req) => {
@@ -81,7 +185,7 @@ export function registerCasting(r: Router, ctx: Context): void {
     const c = getCall(ctx, v.idParam(req.params.id, 'Casting call'));
     if (getProduction(ctx, c.production_id).owner_id !== me) throw forbidden('Only the production owner can close it');
     ctx.db.prepare("UPDATE casting_calls SET status = 'closed' WHERE id = ?").run(c.id);
-    return callView(ctx, getCall(ctx, c.id), me);
+    return viewCall(ctx, c.id, me);
   });
 
   r.post('/api/casting/:id/applications', (req) => {

@@ -1,4 +1,14 @@
-import { nowIso, requireUserId, userByHandle, userCard, type Context, type UserRow } from '../context.ts';
+import {
+  nowIso,
+  pageLimit,
+  pageOf,
+  readCursor,
+  requireUserId,
+  userByHandle,
+  userCard,
+  type Context,
+  type UserRow,
+} from '../context.ts';
 import { tx } from '../db.ts';
 import { forbidden, notFound, type Router } from '../http.ts';
 import * as v from '../validate.ts';
@@ -17,8 +27,7 @@ interface ProductionRow {
   created_at: string;
 }
 
-const productionCard = (ctx: Context, p: ProductionRow) => {
-  const owner = ctx.db.prepare('SELECT * FROM users WHERE id = ?').get(p.owner_id) as unknown as UserRow;
+const productionCard = (p: ProductionRow, owner: Parameters<typeof userCard>[0]) => {
   return {
     id: p.id,
     title: p.title,
@@ -30,6 +39,14 @@ const productionCard = (ctx: Context, p: ProductionRow) => {
     owner: userCard(owner),
   };
 };
+
+interface OwnerCols {
+  o_handle: string;
+  o_name: string;
+  o_kind: 'cast' | 'crew';
+  o_headline: string;
+  o_location: string;
+}
 
 export function getProduction(ctx: Context, id: number): ProductionRow {
   const p = ctx.db.prepare('SELECT * FROM productions WHERE id = ?').get(id) as ProductionRow | undefined;
@@ -51,7 +68,7 @@ function productionDetail(ctx: Context, p: ProductionRow) {
     )
     .all(p.id);
   return {
-    ...productionCard(ctx, p),
+    ...productionCard(p, ctx.db.prepare('SELECT * FROM users WHERE id = ?').get(p.owner_id) as unknown as UserRow),
     crew: crew.map((c) => ({ memberId: c.memberId, role: c.role, person: userCard(c) })),
     castingCalls: calls,
   };
@@ -62,12 +79,40 @@ function requireOwner(ctx: Context, p: ProductionRow, userId: number) {
 }
 
 export function registerProductions(r: Router, ctx: Context): void {
+  // Newest first, optionally ?status=. Pages with ?limit= and ?cursor=.
   r.get('/api/productions', (req) => {
+    const where: string[] = [];
+    const args: (string | number)[] = [];
     const status = req.query.get('status');
-    const rows = (status
-      ? ctx.db.prepare('SELECT * FROM productions WHERE status = ? ORDER BY id DESC').all(status)
-      : ctx.db.prepare('SELECT * FROM productions ORDER BY id DESC').all()) as unknown as ProductionRow[];
-    return { productions: rows.map((p) => productionCard(ctx, p)) };
+    if (status) {
+      where.push('p.status = ?');
+      args.push(status);
+    }
+    const cursor = readCursor(req, ['n']);
+    if (cursor) {
+      where.push('p.id < ?');
+      args.push(cursor[0]);
+    }
+    const limit = pageLimit(req);
+    // The owner's card columns come back prefixed so they don't clash with the production's.
+    const rows = ctx.db
+      .prepare(
+        `SELECT p.*, u.handle AS o_handle, u.name AS o_name, u.kind AS o_kind, u.headline AS o_headline,
+           u.location AS o_location
+         FROM productions p JOIN users u ON u.id = p.owner_id
+         ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY p.id DESC LIMIT ?`,
+      )
+      .all(...args, limit + 1) as unknown as (ProductionRow & OwnerCols)[];
+    const { page, next } = pageOf(rows, limit, (p) => [p.id]);
+    const owner = (p: OwnerCols & ProductionRow) => ({
+      id: p.owner_id,
+      handle: p.o_handle,
+      name: p.o_name,
+      kind: p.o_kind,
+      headline: p.o_headline,
+      location: p.o_location,
+    });
+    return { productions: page.map((p) => productionCard(p, owner(p))), next };
   });
 
   r.get('/api/productions/:id', (req) =>

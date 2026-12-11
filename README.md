@@ -29,16 +29,17 @@ apply, shortlist) with the API's real responses.
 
 ## What works
 
-| Flow                 | Web page                                  | API                                                                             |
-| -------------------- | ----------------------------------------- | ------------------------------------------------------------------------------- |
-| Sign up, log in      | `/signup`, `/login`                       | `POST /api/auth/signup`, `POST /api/auth/login`, `GET /api/me`                  |
-| Password, sessions   | `/settings`                               | `POST /api/auth/password`, `POST /api/auth/logout-all`                          |
-| Profiles             | `/people`, `/people/:handle`, `/settings` | `GET /api/profiles?q=&kind=&role=`, `PATCH /api/profiles/me`                    |
-| Credits, reels       | `/settings`                               | `POST/DELETE /api/profiles/me/credits`, reels via `PATCH`                       |
-| Productions and crew | `/productions`, `/productions/:id`        | `GET/POST/PATCH /api/productions`, `POST/DELETE .../crew`                       |
-| Casting calls        | `/casting`, `/casting/:id`                | `GET/POST /api/casting`, `POST .../applications`, `PATCH /api/applications/:id` |
-| Feed and follows     | `/feed`, Follow button on profiles        | `GET /api/feed?before=`, `POST /api/posts`, `POST/DELETE .../follow`            |
-| Direct messages      | `/messages`, `/messages/:handle`          | `GET /api/messages`, `GET/POST /api/messages/:handle`                           |
+| Flow                 | Web page                                  | API                                                                                 |
+| -------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------- |
+| Sign up, log in      | `/signup`, `/login`                       | `POST /api/auth/signup`, `POST /api/auth/login`, `GET /api/me`                      |
+| Password, sessions   | `/settings`                               | `POST /api/auth/password`, `POST /api/auth/logout-all`                              |
+| Profiles             | `/people`, `/people/:handle`, `/settings` | `GET /api/profiles?q=&kind=&role=&cursor=`, `PATCH /api/profiles/me`                |
+| Credits, reels       | `/settings`                               | `POST/DELETE /api/profiles/me/credits`, reels via `PATCH`                           |
+| Productions and crew | `/productions`, `/productions/:id`        | `GET/POST/PATCH /api/productions`, `POST/DELETE .../crew`                           |
+| Casting calls        | `/casting`, `/casting/:id`                | `GET/POST /api/casting`, `POST .../applications`, `PATCH /api/applications/:id`     |
+| Filters, saved calls | `/casting?location=&format=&saved=1`      | `GET /api/casting?location=&format=&closingWithin=&saved=1`, `POST/DELETE .../save` |
+| Feed and follows     | `/feed`, Follow button on profiles        | `GET /api/feed?before=`, `POST /api/posts`, `POST/DELETE .../follow`                |
+| Direct messages      | `/messages`, `/messages/:handle`          | `GET /api/messages`, `GET/POST /api/messages/:handle`                               |
 
 Rules the API enforces (and tests): only a production's owner can change its crew, post or
 close its casting calls and see or shortlist applications; you can apply once per open
@@ -46,6 +47,9 @@ call and never to your own; reel links must be http(s); a wrong password and an 
 email get the same answer; after 5 failed log-ins for an email in 15 minutes, log-ins for it
 answer 429 with `retryAfter` until the window passes; changing the password or "log out
 everywhere" revokes every token issued before it; reading a thread marks it read.
+
+Every list (people, productions, casting calls) pages the same way: `?limit=` (1-50, default 20) and an opaque `next` cursor in the response, passed back as `?cursor=`; `next: null` is
+the last page. The web lists have a **Load more** button.
 
 ## Examples
 
@@ -74,7 +78,7 @@ curl -s localhost:4000/api/casting/4/applications -H "Authorization: Bearer $MAR
       "note": "I get seasick but I will power through.",
       "reelUrl": "https://example.com/reels/dev-okonkwo-voice",
       "status": "submitted",
-      "createdAt": "2026-12-07T09:00:15.000Z",
+      "createdAt": "2026-12-07T09:00:25.000Z",
       "applicant": {
         "id": 4,
         "handle": "dev-okonkwo",
@@ -134,7 +138,7 @@ Design choices, briefly:
 ## Tests and CI
 
 ```bash
-make test          # 63 API tests (node --test) + 32 component tests (vitest)
+make test          # 74 API tests (node --test) + 45 component tests (vitest)
 ci/run.sh --fast   # preflight, static (tsc, eslint, prettier, examples check), unit
 ci/run.sh          # + next build + Playwright smoke test
 ```
@@ -149,7 +153,6 @@ Chromium once (about 200 MB); without network the stage prints `SKIP:` and passe
 - Local only: no email verification or password reset yet. The log-in limit is per email,
   not per IP.
 - No media uploads; reels are links. No real-time updates; pages fetch on load.
-- No pagination in the people and production lists beyond a 100-row cap.
 - The mobile app from the original template was a non-working stub and was removed; a
   mobile client is on the [ROADMAP](ROADMAP.md).
 - The demo data is fictional. Any resemblance to real people or productions is accidental.
