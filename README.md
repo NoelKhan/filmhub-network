@@ -1,263 +1,161 @@
 # FilmHub Network
 
-## 🎬 Overview
+A small, working social network for the film industry. Cast and crew keep a profile with
+their roles, credits and reel links; producers crew up productions and post casting calls;
+actors apply and get shortlisted; everyone has a feed, follows and direct messages.
 
-FilmHub Network is a comprehensive social networking platform designed specifically for the film industry. It combines the social features of Facebook, the professional networking of LinkedIn, and the service marketplace of Airtasker to create a unique ecosystem where actors, filmmakers, and industry professionals can connect, collaborate, and thrive.
+It runs entirely on your machine with one command. The API is plain Node 22 with no
+runtime dependencies (built-in `node:http`, `node:sqlite` and `node:crypto`), the web app is
+Next.js 16, and the database is a single SQLite file seeded with clearly fictional demo
+people and productions.
 
-## 🌟 Key Features
+## Quick start
 
-### Social Networking
+Needs Node 22.18+ (for built-in SQLite and TypeScript type stripping). No Docker, no
+database server.
 
-- **User Profiles**: Customizable profiles showcasing portfolios, reels, and experience
-- **News Feed**: Share updates, behind-the-scenes content, and industry news
-- **Connections**: Build your professional network with follow/connect functionality
-- **Groups & Communities**: Industry-specific groups for different crafts
-- **Messaging**: Real-time chat and group conversations
+```bash
+make setup     # npm ci in backend/ and web/
+make dev       # API on http://127.0.0.1:4000, web on http://localhost:3000
+```
 
-### Professional Networking
+Open <http://localhost:3000> and log in as `juniper-ashby@filmhub.test` with password
+`filmhub-demo` (every demo account uses that password). The first start creates
+`.data/filmhub.db` and seeds it from [backend/seed/demo.json](backend/seed/demo.json);
+`make reset` starts over.
 
-- **Digital Portfolio**: Showcase your work with videos, images, and credits
-- **Skills & Endorsements**: Get endorsed for your skills by collaborators
-- **Project History**: Complete filmography and work history
-- **Recommendations**: Written testimonials from industry professionals
-- **Verified Profiles**: Blue check verification for established professionals
+One-line demo, no servers needed: `make demo` prints the casting walkthrough (post a call,
+apply, shortlist) with the API's real responses.
 
-### Marketplace & Services
+## What works
 
-- **Equipment Rental**: List and rent camera gear, lighting, props, locations
-- **Service Listings**: Offer your services (acting, directing, editing, etc.)
-- **Project Board**: Post job opportunities and casting calls
-- **Gig Marketplace**: Short-term project-based work
-- **Secure Payments**: Integrated payment system with escrow
-- **Reviews & Ratings**: Build reputation through verified reviews
+| Flow                 | Web page                                  | API                                                                             |
+| -------------------- | ----------------------------------------- | ------------------------------------------------------------------------------- |
+| Sign up, log in      | `/signup`, `/login`                       | `POST /api/auth/signup`, `POST /api/auth/login`, `GET /api/me`                  |
+| Profiles             | `/people`, `/people/:handle`, `/settings` | `GET /api/profiles?q=&kind=&role=`, `PATCH /api/profiles/me`                    |
+| Credits, reels       | `/settings`                               | `POST/DELETE /api/profiles/me/credits`, reels via `PATCH`                       |
+| Productions and crew | `/productions`, `/productions/:id`        | `GET/POST/PATCH /api/productions`, `POST/DELETE .../crew`                       |
+| Casting calls        | `/casting`, `/casting/:id`                | `GET/POST /api/casting`, `POST .../applications`, `PATCH /api/applications/:id` |
+| Feed and follows     | `/feed`, Follow button on profiles        | `GET /api/feed?before=`, `POST /api/posts`, `POST/DELETE .../follow`            |
+| Direct messages      | `/messages`, `/messages/:handle`          | `GET /api/messages`, `GET/POST /api/messages/:handle`                           |
 
-### Collaboration Tools
+Rules the API enforces (and tests): only a production's owner can change its crew, post or
+close its casting calls and see or shortlist applications; you can apply once per open
+call and never to your own; reel links must be http(s); a wrong password and an unknown
+email get the same answer; reading a thread marks it read.
 
-- **Project Management**: Organize film projects with teams
-- **Scheduling**: Coordinate shoots and availability
-- **File Sharing**: Share scripts, storyboards, and media
-- **Version Control**: Track project iterations
-- **Budget Tracking**: Manage project finances
+## Examples
 
-## 🏗️ Architecture
+[examples/](examples/) holds six API walkthroughs with real responses, generated from a
+fresh copy of the demo data by [backend/scripts/walkthrough.ts](backend/scripts/walkthrough.ts).
+CI fails if they drift from what the API returns.
 
-### Technology Stack
+1. [Sign up and log in](examples/01-sign-up-and-log-in.md)
+2. [Profiles: roles, credits and reel links](examples/02-profiles-roles-credits-reels.md)
+3. [Productions and crew lists](examples/03-productions-and-crew.md)
+4. [From casting call to shortlist](examples/04-casting-call-to-shortlist.md)
+5. [Feed and follows](examples/05-feed-and-follows.md)
+6. [Direct messages](examples/06-direct-messages.md)
 
-**Backend**
-- Node.js with NestJS framework
-- PostgreSQL for primary database
-- Redis for caching and sessions
-- MongoDB for media metadata
-- GraphQL & REST APIs
-- Socket.io for real-time features
+A taste, from walkthrough 4 (the owner reviewing applicants):
 
-**Web Application**
-- Next.js 14 (App Router)
-- TypeScript
-- TailwindCSS + Shadcn/ui
-- React Query for state management
-- Zustand for global state
+```bash
+curl -s localhost:4000/api/casting/4/applications -H "Authorization: Bearer $MARA_QUILL_TOKEN"
+```
 
-**Mobile Application**
-- React Native with Expo
-- TypeScript
-- NativeWind for styling
-- React Navigation
-- React Query
+```json
+{
+  "applications": [
+    {
+      "id": 4,
+      "note": "I get seasick but I will power through.",
+      "reelUrl": "https://example.com/reels/dev-okonkwo-voice",
+      "status": "submitted",
+      "createdAt": "2026-12-07T09:00:15.000Z",
+      "applicant": {
+        "id": 4,
+        "handle": "dev-okonkwo",
+        "name": "Dev Okonkwo",
+        "kind": "cast",
+        "headline": "Actor and voice artist",
+        "location": "Brisbane"
+      }
+    }
+  ]
+}
+```
 
-**Infrastructure**
-- Docker & Docker Compose
-- Kubernetes for orchestration
-- AWS/GCP for cloud hosting
-- CloudFront/CloudFlare for CDN
-- S3 for media storage
-- ElasticSearch for search functionality
-
-**Security & Monitoring**
-- OAuth 2.0 & JWT authentication
-- Role-Based Access Control (RBAC)
-- Rate limiting & DDoS protection
-- Helmet.js for security headers
-- Prometheus & Grafana for monitoring
-- Sentry for error tracking
-
-## 📁 Project Structure
+## Architecture
 
 ```
 filmhub-network/
-├── backend/              # NestJS backend API
-├── web/                  # Next.js web application
-├── mobile/               # React Native mobile app
-├── shared/               # Shared types and utilities
-├── infrastructure/       # Docker, K8s, Terraform
-├── docs/                 # Documentation
-└── scripts/              # Utility scripts
+├── backend/            API: Node 22, zero runtime deps
+│   ├── src/server.ts   node:http server; seeds an empty database on start
+│   ├── src/app.ts      routes wired together; dispatch() runs a request in-process
+│   ├── src/db.ts       SQLite schema (node:sqlite)
+│   ├── src/auth.ts     scrypt password hashes, HMAC-signed 7-day bearer tokens
+│   ├── src/routes/     auth, profiles, productions, casting, social (feed + messages)
+│   ├── seed/demo.json  the fictional demo data
+│   ├── scripts/walkthrough.ts   writes and checks examples/
+│   └── test/           node --test API tests, in-process (no ports)
+├── web/                Next.js 16 app router, client components
+│   ├── src/app/api/[...path]/route.ts   same-origin proxy to the API (API_URL)
+│   ├── src/components/ forms, lists, profile, thread (+ vitest component tests)
+│   └── src/lib/        fetch wrapper, session context, response types
+├── e2e/                Playwright smoke test (starts its own API + built web app)
+├── examples/           generated API walkthroughs
+├── docs/prompts/       briefs for growing the project with Claude
+└── ci/run.sh           local CI
 ```
 
-## 🚀 Quick Start
+Design choices, briefly:
 
-### Prerequisites
+- **SQLite through `node:sqlite`.** Nothing to install or compile (the machine this was
+  built on runs an Intel Node under Rosetta, where native modules are a pain), one file to
+  back up or delete. The schema is plain SQL, so moving to Postgres later is mostly a
+  driver swap; see the ROADMAP.
+- **No framework on the API.** A 100-line router over `node:http`. Every handler is a pure
+  function of the request and a `Context` (`db`, `secret`, `now`), which is why tests and
+  the examples generator can call it in-process with a fixed clock.
+- **Stateless tokens.** `base64url(payload).hmac`, checked on every request against a user
+  that still exists. No sessions table; logging out is forgetting the token. Revocation is
+  on the ROADMAP.
+- **The browser only talks to the web origin.** `/api/*` is proxied by a Next route
+  handler that reads `API_URL` at runtime, so one build works against any backend.
 
-- Node.js 18+ and npm/yarn
-- Docker and Docker Compose
-- PostgreSQL 15+
-- Redis 7+
-
-### Installation
-
-1. **Clone and setup**
+## Tests and CI
 
 ```bash
-git clone <repository-url>
-cd filmhub-network
+make test          # 44 API tests (node --test) + 27 component tests (vitest)
+ci/run.sh --fast   # preflight, static (tsc, eslint, prettier, examples check), unit
+ci/run.sh          # + next build + Playwright smoke test
 ```
 
-2. **Backend setup**
+The smoke test drives every core flow in Chromium: sign up, edit roles and reels, add a
+credit, apply to a casting call, follow, post, message, then log in as the production
+owner to add crew and shortlist the new applicant. It installs Playwright's headless
+Chromium once (about 200 MB); without network the stage prints `SKIP:` and passes.
 
-```bash
-cd backend
-npm install
-cp .env.example .env
-# Configure your .env file
-npm run db:migrate
-npm run dev
-```
+## Limits
 
-3. **Web app setup**
+- Local only: no email verification, password reset, rate limiting or token revocation yet.
+- No media uploads; reels are links. No real-time updates; pages fetch on load.
+- No pagination in the people and production lists beyond a 100-row cap.
+- The mobile app from the original template was a non-working stub and was removed; a
+  mobile client is on the [ROADMAP](ROADMAP.md).
+- The demo data is fictional. Any resemblance to real people or productions is accidental.
 
-```bash
-cd web
-npm install
-cp .env.example .env.local
-npm run dev
-```
+## Growing it
 
-4. **Mobile app setup**
+[ROADMAP.md](ROADMAP.md) lists what comes next, each item small enough to be one PR.
+[docs/prompts/](docs/prompts/) has a filled-in brief per "Next" item that you can paste
+into a new Claude session (or hand to a contributor).
 
-```bash
-cd mobile
-npm install
-cp .env.example .env
-npx expo start
-```
+## Contributing
 
-### Using Docker
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks and
+how pull requests land, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
-```bash
-docker-compose up -d
-```
+## License
 
-## 🎯 User Roles
-
-1. **Actor/Performer** - Showcase portfolio, find roles, offer services
-2. **Filmmaker/Director** - Post projects, hire talent, rent equipment
-3. **Crew Member** - Find gigs, showcase work, offer specialized services
-4. **Equipment Owner** - List equipment for rent
-5. **Location Owner** - List filming locations
-6. **Producer/Studio** - Manage large projects, hire teams
-7. **Service Provider** - Catering, transportation, post-production
-
-## 🔒 Security Features
-
-- End-to-end encryption for messaging
-- Two-factor authentication (2FA)
-- Email and phone verification
-- Background checks for verified professionals
-- Secure payment processing with PCI compliance
-- Data encryption at rest and in transit
-- GDPR and privacy compliance
-- Content moderation and reporting
-
-## 📊 Scalability Features
-
-- Horizontal scaling with load balancers
-- Database read replicas
-- CDN for media delivery
-- Message queue for async operations
-- Microservices architecture ready
-- Caching strategy at multiple levels
-- ElasticSearch for fast search
-- WebSocket clustering
-
-## 🎨 Core Functionalities
-
-### For Actors
-
-- Create compelling video reels
-- Maintain availability calendar
-- Apply for roles directly
-- Get discovered by casting directors
-- Track audition history
-- Manage multiple projects
-
-### For Filmmakers
-
-- Post casting calls
-- Scout talent with advanced filters
-- Hire crew members
-- Rent equipment and locations
-- Manage production schedules
-- Track project budgets
-
-### For Service Providers
-
-- List services with pricing
-- Manage bookings
-- Build reputation through reviews
-- Create service packages
-- Track earnings and invoices
-
-## 📱 Mobile Features
-
-- Push notifications for messages and opportunities
-- Offline mode for viewing profiles
-- Camera integration for quick uploads
-- Calendar integration
-- Location-based search
-- QR code profile sharing
-
-## 🔄 Development Roadmap
-
-### Phase 1: MVP (Current)
-
-- User authentication and profiles
-- Basic social features (posts, connections)
-- Simple marketplace listings
-- Messaging system
-
-### Phase 2: Enhanced Features
-
-- Video calling for auditions
-- Advanced search and filters
-- Payment integration
-- Project management tools
-
-### Phase 3: AI & Analytics
-
-- AI-powered talent matching
-- Content recommendations
-- Analytics dashboard
-- Automated content moderation
-
-### Phase 4: Enterprise
-
-- Studio/Agency accounts
-- White-label solutions
-- API for third-party integrations
-- Advanced analytics
-
-## 📝 License
-
-Proprietary - All rights reserved
-
-## 👥 Contributing
-
-This is a private project. For collaboration inquiries, please contact the project owner.
-
-## 📞 Support
-
-For support, email support@filmhub-network.com or join our Discord community.
-
----
-
-**Built with ❤️ for the film industry**
+[MIT](LICENSE) © 2026 Noel Khan

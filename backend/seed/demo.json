@@ -1,0 +1,229 @@
+{
+  "_note": "Every person, production, company and link here is made up for the demo. Emails use the reserved .test domain and reels use example.com. All accounts share the password below.",
+  "password": "filmhub-demo",
+  "people": [
+    {
+      "handle": "mara-quill",
+      "name": "Mara Quill",
+      "kind": "crew",
+      "headline": "Director / writer, character-driven indie features",
+      "location": "Sydney",
+      "bio": "Writes and directs small films about big feelings. Currently prepping her second feature.",
+      "roles": ["Director", "Writer"],
+      "reels": [{ "title": "Director's reel 2026", "url": "https://example.com/reels/mara-quill-2026" }]
+    },
+    {
+      "handle": "teo-varga",
+      "name": "Teo Varga",
+      "kind": "crew",
+      "headline": "Director of photography, natural light and handheld",
+      "location": "Melbourne",
+      "bio": "Shoots on whatever the story needs. Loves a dusk exterior.",
+      "roles": ["Cinematographer", "Camera Operator"],
+      "reels": [{ "title": "DP reel", "url": "https://example.com/reels/teo-varga" }]
+    },
+    {
+      "handle": "juniper-ashby",
+      "name": "Juniper Ashby",
+      "kind": "cast",
+      "headline": "Actor, screen and stage; comfortable with dialect work",
+      "location": "Sydney",
+      "bio": "Trained in physical theatre. Recent work spans short film, web series and a touring two-hander.",
+      "roles": ["Actor"],
+      "reels": [
+        { "title": "Showreel (drama)", "url": "https://example.com/reels/juniper-ashby-drama" },
+        { "title": "Self-tape: comedy scene", "url": "https://example.com/reels/juniper-ashby-comedy" }
+      ]
+    },
+    {
+      "handle": "dev-okonkwo",
+      "name": "Dev Okonkwo",
+      "kind": "cast",
+      "headline": "Actor and voice artist",
+      "location": "Brisbane",
+      "bio": "Warm baritone, quick with a cold read. Available for voice sessions remotely.",
+      "roles": ["Actor", "Voice Actor"],
+      "reels": [{ "title": "Voice reel", "url": "https://example.com/reels/dev-okonkwo-voice" }]
+    },
+    {
+      "handle": "sasha-lindqvist",
+      "name": "Sasha Lindqvist",
+      "kind": "crew",
+      "headline": "Gaffer, small crews and big lamps",
+      "location": "Sydney",
+      "bio": "Ten years on set. Owns a modest LED kit and a van that mostly starts.",
+      "roles": ["Gaffer", "Electrician"],
+      "reels": []
+    },
+    {
+      "handle": "rafi-castellano",
+      "name": "Rafi Castellano",
+      "kind": "crew",
+      "headline": "Producer, gets small films made on time",
+      "location": "Sydney",
+      "bio": "Line producer turned producer. Spreadsheets are a love language.",
+      "roles": ["Producer", "Line Producer"],
+      "reels": []
+    },
+    {
+      "handle": "ivy-tanaka-brook",
+      "name": "Ivy Tanaka-Brook",
+      "kind": "crew",
+      "headline": "Editor and colourist",
+      "location": "Melbourne",
+      "bio": "Cuts drama and documentary. Will fight for the reaction shot.",
+      "roles": ["Editor", "Colourist"],
+      "reels": [{ "title": "Edit reel", "url": "https://example.com/reels/ivy-tanaka-brook" }]
+    },
+    {
+      "handle": "noor-haddad",
+      "name": "Noor Haddad",
+      "kind": "cast",
+      "headline": "Actor, recent drama school graduate",
+      "location": "Adelaide",
+      "bio": "Graduated this year. Keen on new Australian writing.",
+      "roles": ["Actor"],
+      "reels": [{ "title": "Graduate showcase", "url": "https://example.com/reels/noor-haddad" }]
+    },
+    {
+      "handle": "felix-oduya",
+      "name": "Felix Oduya",
+      "kind": "crew",
+      "headline": "Production sound mixer",
+      "location": "Brisbane",
+      "bio": "Boom, lavs and a good ear. Can also run playback on music videos.",
+      "roles": ["Sound Mixer", "Boom Operator"],
+      "reels": []
+    },
+    {
+      "handle": "bea-montrose",
+      "name": "Bea Montrose",
+      "kind": "crew",
+      "headline": "Casting director, independent screen",
+      "location": "Sydney",
+      "bio": "Casts shorts and low-budget features. Reads every self-tape.",
+      "roles": ["Casting Director"],
+      "reels": []
+    }
+  ],
+  "productions": [
+    {
+      "key": "kettle-bay",
+      "owner": "mara-quill",
+      "title": "Paper Moons Over Kettle Bay",
+      "logline": "A ferry captain's daughter returns to a shrinking seaside town to sell the family boat, and can't.",
+      "format": "feature",
+      "status": "pre-production",
+      "location": "Sydney",
+      "crew": [
+        ["mara-quill", "Director"],
+        ["rafi-castellano", "Producer"],
+        ["teo-varga", "Cinematographer"],
+        ["sasha-lindqvist", "Gaffer"],
+        ["bea-montrose", "Casting Director"]
+      ]
+    },
+    {
+      "key": "unit-9",
+      "owner": "rafi-castellano",
+      "title": "The Quiet Tenant of Unit 9",
+      "logline": "A building manager starts leaving notes for a tenant nobody has ever seen.",
+      "format": "short",
+      "status": "post",
+      "location": "Sydney",
+      "crew": [
+        ["rafi-castellano", "Producer"],
+        ["ivy-tanaka-brook", "Editor"],
+        ["felix-oduya", "Sound Mixer"]
+      ]
+    },
+    {
+      "key": "static-bloom",
+      "owner": "ivy-tanaka-brook",
+      "title": "Static Bloom",
+      "logline": "Six episodes, six night-shift radio callers, one city that never quite sleeps.",
+      "format": "series",
+      "status": "development",
+      "location": "Melbourne",
+      "crew": [
+        ["ivy-tanaka-brook", "Showrunner"],
+        ["teo-varga", "Cinematographer"]
+      ]
+    }
+  ],
+  "credits": [
+    ["juniper-ashby", "The Quiet Tenant of Unit 9", "Lead: Wren", 2026, "unit-9"],
+    ["juniper-ashby", "Lemon Ice, Late July", "Supporting: Cass", 2025, null],
+    ["dev-okonkwo", "The Quiet Tenant of Unit 9", "Voice: The Tenant", 2026, "unit-9"],
+    ["dev-okonkwo", "Harbour Lights (stage)", "Ensemble", 2024, null],
+    ["teo-varga", "Lemon Ice, Late July", "Cinematographer", 2025, null],
+    ["mara-quill", "Lemon Ice, Late July", "Writer / Director", 2025, null],
+    ["ivy-tanaka-brook", "The Quiet Tenant of Unit 9", "Editor", 2026, "unit-9"],
+    ["sasha-lindqvist", "Lemon Ice, Late July", "Gaffer", 2025, null],
+    ["noor-haddad", "Graduate showcase: Three Rooms", "Lead", 2026, null]
+  ],
+  "castingCalls": [
+    {
+      "production": "kettle-bay",
+      "roleName": "Nell Arden (lead, 25-35)",
+      "description": "The captain's daughter. Dry, guarded, funny when cornered. Shoots six weeks from late March in Sydney. Paid, award rates.",
+      "closesOn": "2027-02-15"
+    },
+    {
+      "production": "kettle-bay",
+      "roleName": "Old Pip (supporting, 60+)",
+      "description": "The deckhand who never left. Two shoot days. Paid.",
+      "closesOn": "2027-02-28"
+    },
+    {
+      "production": "static-bloom",
+      "roleName": "Night caller voices (various)",
+      "description": "Voice-only roles for six callers, any age. Remote recording is fine.",
+      "closesOn": "2027-01-31"
+    }
+  ],
+  "applications": [
+    [
+      "juniper-ashby",
+      0,
+      "Loved the script extract. Self-tape attached.",
+      "https://example.com/reels/juniper-ashby-drama"
+    ],
+    ["noor-haddad", 0, "Would love to read for Nell. Available all of March and April.", ""],
+    [
+      "dev-okonkwo",
+      2,
+      "Happy to record a few voices for you to choose from.",
+      "https://example.com/reels/dev-okonkwo-voice"
+    ]
+  ],
+  "follows": [
+    ["juniper-ashby", "mara-quill"],
+    ["juniper-ashby", "bea-montrose"],
+    ["juniper-ashby", "teo-varga"],
+    ["mara-quill", "teo-varga"],
+    ["mara-quill", "juniper-ashby"],
+    ["teo-varga", "sasha-lindqvist"],
+    ["dev-okonkwo", "ivy-tanaka-brook"],
+    ["noor-haddad", "bea-montrose"],
+    ["rafi-castellano", "mara-quill"],
+    ["bea-montrose", "mara-quill"]
+  ],
+  "posts": [
+    ["mara-quill", "Locked the shooting draft of Kettle Bay. Casting for Nell is open now, self-tapes welcome."],
+    ["teo-varga", "Recce at the old ferry wharf today. The 5pm light off the water is the whole film."],
+    [
+      "bea-montrose",
+      "Tip for self-tapes: frame chest-up, eye-line just off camera, and slate at the end, not the start."
+    ],
+    ["ivy-tanaka-brook", "Picture lock on Unit 9. Sound mix next week with Felix."],
+    ["juniper-ashby", "Dialect coach session this morning. Coastal vowels are harder than they sound."],
+    ["sasha-lindqvist", "Anyone need a spare 1.2K for a weekend shoot? Free to a good short."]
+  ],
+  "messages": [
+    ["mara-quill", "teo-varga", "Can you do the 14th for a camera test at the wharf?"],
+    ["teo-varga", "mara-quill", "Yes. I'll bring the Alexa and a couple of lenses."],
+    ["bea-montrose", "juniper-ashby", "Thanks for the tape. Could you do a recall for Nell next Tuesday?"],
+    ["juniper-ashby", "bea-montrose", "Absolutely, Tuesday works. Morning if possible."]
+  ]
+}
