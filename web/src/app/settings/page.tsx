@@ -1,5 +1,7 @@
 'use client';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { LogoutEverywhere, PasswordForm } from '@/components/AccountSecurity';
 import { CreditForm } from '@/components/CreditForm';
 import { ProfileEditor } from '@/components/ProfileEditor';
 import { RequireLogin } from '@/components/RequireLogin';
@@ -7,7 +9,8 @@ import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 
 function Editor() {
-  const { user, refresh } = useSession();
+  const { user, refresh, signIn, signOut } = useSession();
+  const router = useRouter();
   if (!user) return null;
   async function removeCredit(id: number) {
     await api(`/api/profiles/me/credits/${id}`, { method: 'DELETE' });
@@ -31,6 +34,15 @@ function Editor() {
         ))}
       </ul>
       <CreditForm onAdded={() => void refresh()} />
+      <h2>Password</h2>
+      <PasswordForm onChanged={(token, u) => signIn(token, u)} />
+      <h2>Sessions</h2>
+      <LogoutEverywhere
+        onDone={() => {
+          signOut();
+          router.push('/login');
+        }}
+      />
     </>
   );
 }

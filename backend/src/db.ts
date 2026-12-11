@@ -14,8 +14,15 @@ CREATE TABLE IF NOT EXISTS users (
   headline TEXT NOT NULL DEFAULT '',
   bio TEXT NOT NULL DEFAULT '',
   location TEXT NOT NULL DEFAULT '',
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  token_version INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS login_failures (
+  id INTEGER PRIMARY KEY,
+  email TEXT NOT NULL COLLATE NOCASE,
+  at_ms INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS login_failures_email ON login_failures(email, at_ms);
 CREATE TABLE IF NOT EXISTS user_roles (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   role TEXT NOT NULL,
@@ -102,7 +109,16 @@ export function openDb(path: string): Db {
   db.exec('PRAGMA foreign_keys = ON;');
   if (path !== ':memory:') db.exec('PRAGMA journal_mode = WAL;');
   db.exec(SCHEMA);
+  migrate(db);
   return db;
+}
+
+/** Bring databases created by older versions up to the current schema. */
+function migrate(db: Db): void {
+  const userCols = (db.prepare('PRAGMA table_info(users)').all() as { name: string }[]).map((c) => c.name);
+  if (!userCols.includes('token_version')) {
+    db.exec('ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0');
+  }
 }
 
 /** Run fn inside a transaction; roll back if it throws. */

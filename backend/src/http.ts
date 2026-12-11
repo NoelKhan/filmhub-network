@@ -4,10 +4,13 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 export class HttpError extends Error {
   status: number;
   code: string;
-  constructor(status: number, code: string, message: string) {
+  /** Extra fields for the JSON error body, e.g. `retryAfter`. */
+  extra: Record<string, unknown>;
+  constructor(status: number, code: string, message: string, extra: Record<string, unknown> = {}) {
     super(message);
     this.status = status;
     this.code = code;
+    this.extra = extra;
   }
 }
 

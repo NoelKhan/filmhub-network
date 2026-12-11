@@ -1,4 +1,5 @@
-// Local-only auth: scrypt password hashes and HMAC-signed bearer tokens. No sessions table.
+// Local-only auth: scrypt password hashes and HMAC-signed bearer tokens. No sessions table:
+// each token carries the user's token_version (`ver`), and bumping that column revokes them all.
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 
 const KEY_LEN = 32;
@@ -19,24 +20,37 @@ export function verifyPassword(password: string, stored: string): boolean {
 
 const sign = (data: string, secret: string) => createHmac('sha256', secret).update(data).digest('base64url');
 
-export function issueToken(userId: number, secret: string, nowMs: number): string {
+export function issueToken(userId: number, secret: string, nowMs: number, ver = 0): string {
   const iat = Math.floor(nowMs / 1000);
-  const payload = Buffer.from(JSON.stringify({ sub: userId, iat, exp: iat + TOKEN_TTL_SECONDS })).toString('base64url');
+  const claims = { sub: userId, ver, iat, exp: iat + TOKEN_TTL_SECONDS };
+  const payload = Buffer.from(JSON.stringify(claims)).toString('base64url');
   return `${payload}.${sign(payload, secret)}`;
 }
 
-/** Returns the user id, or null if the token is malformed, forged or expired. */
-export function verifyToken(token: string, secret: string, nowMs: number): number | null {
+export interface TokenClaims {
+  sub: number;
+  /** The user's token_version when the token was issued (0 for tokens from before versions). */
+  ver: number;
+}
+
+/** Returns the claims, or null if the token is malformed, forged or expired. */
+export function verifyToken(token: string, secret: string, nowMs: number): TokenClaims | null {
   const [payload, sig] = token.split('.');
   if (!payload || !sig) return null;
   const expected = Buffer.from(sign(payload, secret));
   const given = Buffer.from(sig);
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
   try {
-    const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { sub?: unknown; exp?: unknown };
+    const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      sub?: unknown;
+      exp?: unknown;
+      ver?: unknown;
+    };
     if (typeof claims.sub !== 'number' || typeof claims.exp !== 'number') return null;
     if (claims.exp * 1000 <= nowMs) return null;
-    return claims.sub;
+    const ver = claims.ver ?? 0;
+    if (typeof ver !== 'number') return null;
+    return { sub: claims.sub, ver };
   } catch {
     return null;
   }

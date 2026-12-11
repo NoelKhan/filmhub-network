@@ -36,7 +36,9 @@ export function createApp(ctx: Context): App {
       const out = handler({ method, path: u.pathname, params, query: u.searchParams, body, headers });
       return isReply(out) ? { status: out.status ?? 200, body: out.body } : { status: 200, body: out };
     } catch (err) {
-      if (err instanceof HttpError) return { status: err.status, body: { error: err.code, message: err.message } };
+      if (err instanceof HttpError) {
+        return { status: err.status, body: { error: err.code, message: err.message, ...err.extra } };
+      }
       console.error(err);
       return { status: 500, body: { error: 'internal', message: 'Something went wrong' } };
     }

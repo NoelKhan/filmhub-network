@@ -14,13 +14,16 @@ Each item is meant to be one pull request. Items under **Next** have a ready-mad
 - Feed of my posts and the people I follow, with paging; follows; direct messages with
   unread counts.
 - Fictional seed data, one-command dev (`make dev`), API walkthroughs checked in CI,
-  44 API tests, 27 component tests, a Playwright smoke test of every flow.
+  63 API tests, 32 component tests, a Playwright smoke test of every flow.
+- Log-in rate limiting (5 failures per email per 15 minutes, then 429 with `retryAfter`) and
+  token revocation: change password and "log out everywhere" on `/settings`. Tokens are
+  signed with `FILMHUB_SECRET` or a generated per-install secret in `.data/secret`, never a
+  built-in one ([brief](docs/prompts/01-auth-hardening.md)).
 
 ## Next
 
 | #   | Item                                                                                   | Prompt                                                   |
 | --- | -------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| 1   | Log-in rate limiting and token revocation (log out everywhere, change password)        | [01-auth-hardening](docs/prompts/01-auth-hardening.md)   |
 | 2   | Notifications: new follower, application status change, new message; badge in the nav  | [02-notifications](docs/prompts/02-notifications.md)     |
 | 3   | Casting call filters (location, format, closing soon) and saved calls                  | [03-casting-filters](docs/prompts/03-casting-filters.md) |
 | 4   | Cursor paging for people, productions and casting lists                                | [04-pagination](docs/prompts/04-pagination.md)           |

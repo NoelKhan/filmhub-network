@@ -16,7 +16,7 @@ curl -s -X POST localhost:4000/api/auth/signup \
 
 ```json
 {
-  "token": "eyJzdWIiOjExLCJp…",
+  "token": "eyJzdWIiOjExLCJ2…",
   "user": {
     "id": 11,
     "handle": "wren-ellery",
@@ -63,7 +63,7 @@ curl -s -X POST localhost:4000/api/auth/login \
 
 ```json
 {
-  "token": "eyJzdWIiOjExLCJp…",
+  "token": "eyJzdWIiOjExLCJ2…",
   "user": {
     "id": 11,
     "handle": "wren-ellery",
@@ -140,5 +140,113 @@ curl -s -X GET localhost:4000/api/me
 {
   "error": "unauthorized",
   "message": "Log in first"
+}
+```
+
+## 1.7 Change your password. You must give the current one; the answer carries a fresh token, and every token issued before it (on any device) stops working.
+
+```bash
+curl -s -X POST localhost:4000/api/auth/password \
+  -H "Authorization: Bearer $WREN_TOKEN" \
+  -H 'content-type: application/json' -d '{"currentPassword":"a-long-password","newPassword":"an-even-longer-password"}'
+```
+
+`200`
+
+```json
+{
+  "token": "eyJzdWIiOjExLCJ2…",
+  "user": {
+    "id": 11,
+    "handle": "wren-ellery",
+    "name": "Wren Ellery",
+    "kind": "cast",
+    "headline": "Actor, new in town",
+    "location": "",
+    "bio": "",
+    "joinedAt": "2026-12-07T09:00:01.000Z",
+    "roles": [],
+    "reels": [],
+    "credits": [],
+    "followers": 0,
+    "following": 0,
+    "isFollowing": false
+  }
+}
+```
+
+## 1.8 The token from sign-up is now refused.
+
+```bash
+curl -s -X GET localhost:4000/api/me \
+  -H "Authorization: Bearer $WREN_TOKEN"
+```
+
+`401`
+
+```json
+{
+  "error": "unauthorized",
+  "message": "Log in first"
+}
+```
+
+## 1.9 "Log out everywhere" revokes every token you hold, the one making the request included.
+
+```bash
+curl -s -X POST localhost:4000/api/auth/logout-all \
+  -H "Authorization: Bearer $WREN_NEW_TOKEN"
+```
+
+`204`
+
+## 1.10 So even the fresh token is refused now.
+
+```bash
+curl -s -X GET localhost:4000/api/me \
+  -H "Authorization: Bearer $WREN_NEW_TOKEN"
+```
+
+`401`
+
+```json
+{
+  "error": "unauthorized",
+  "message": "Log in first"
+}
+```
+
+## 1.11 Failed log-ins are counted per email. After five in 15 minutes the API answers 429 for that email (right password or not) with `retryAfter` in seconds; a successful log-in clears the count. Here four more wrong guesses follow the one above...
+
+```bash
+for i in $(seq 4); do
+  curl -s -X POST localhost:4000/api/auth/login \
+    -H 'content-type: application/json' -d '{"email":"wren@filmhub.test","password":"guess-2"}'
+done
+```
+
+`401`
+
+```json
+{
+  "error": "bad_credentials",
+  "message": "Email or password is wrong"
+}
+```
+
+## 1.12 ...so the next attempt is refused without checking the password.
+
+```bash
+curl -s -X POST localhost:4000/api/auth/login \
+  -H 'content-type: application/json' -d '{"email":"wren@filmhub.test","password":"an-even-longer-password"}'
+```
+
+`429`
+
+```json
+{
+  "error": "rate_limited",
+  "message": "Too many failed log-ins for this email. Try again later.",
+  "retryAfter": 889
 }
 ```

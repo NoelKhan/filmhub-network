@@ -26,6 +26,8 @@ interface Step {
   saveToken?: string;
   /** Trim long lists in the shown response to this many items. */
   keep?: number;
+  /** Send the request this many times; only the last response is shown. */
+  repeat?: number;
 }
 
 interface Walkthrough {
@@ -87,6 +89,35 @@ const WALKTHROUGHS: Walkthrough[] = [
         as: 'wren',
       },
       { say: 'Without a token, protected routes answer 401.', method: 'GET', path: '/api/me' },
+      {
+        say: 'Change your password. You must give the current one; the answer carries a fresh token, and every token issued before it (on any device) stops working.',
+        method: 'POST',
+        path: '/api/auth/password',
+        as: 'wren',
+        body: { currentPassword: 'a-long-password', newPassword: 'an-even-longer-password' },
+        saveToken: 'wren-new',
+      },
+      { say: 'The token from sign-up is now refused.', method: 'GET', path: '/api/me', as: 'wren' },
+      {
+        say: '"Log out everywhere" revokes every token you hold, the one making the request included.',
+        method: 'POST',
+        path: '/api/auth/logout-all',
+        as: 'wren-new',
+      },
+      { say: 'So even the fresh token is refused now.', method: 'GET', path: '/api/me', as: 'wren-new' },
+      {
+        say: 'Failed log-ins are counted per email. After five in 15 minutes the API answers 429 for that email (right password or not) with `retryAfter` in seconds; a successful log-in clears the count. Here four more wrong guesses follow the one above...',
+        method: 'POST',
+        path: '/api/auth/login',
+        body: { email: 'wren@filmhub.test', password: 'guess-2' },
+        repeat: 4,
+      },
+      {
+        say: '...so the next attempt is refused without checking the password.',
+        method: 'POST',
+        path: '/api/auth/login',
+        body: { email: 'wren@filmhub.test', password: 'an-even-longer-password' },
+      },
     ],
   },
   {
@@ -320,7 +351,9 @@ function curl(step: Step): string {
   const parts = [`curl -s -X ${step.method} localhost:4000${step.path}`];
   if (step.as) parts.push(`-H "Authorization: Bearer $${step.as.replace(/-/g, '_').toUpperCase()}_TOKEN"`);
   if (step.body) parts.push(`-H 'content-type: application/json' -d '${JSON.stringify(step.body)}'`);
-  return parts.join(' \\\n  ');
+  const one = parts.join(' \\\n  ');
+  if (!step.repeat || step.repeat < 2) return one;
+  return `for i in $(seq ${step.repeat}); do\n  ${one.replace(/\n/g, '\n  ')}\ndone`;
 }
 
 export function render(w: Walkthrough, index: number): string {
@@ -363,7 +396,8 @@ export function render(w: Walkthrough, index: number): string {
   }
   w.steps.forEach((s, i) => {
     const token = s.as ? (tokens.get(s.as) ?? tokenFor(s.as)) : undefined;
-    const res = app.dispatch(s.method, s.path, { body: s.body, token });
+    let res = app.dispatch(s.method, s.path, { body: s.body, token });
+    for (let n = 1; n < (s.repeat ?? 1); n++) res = app.dispatch(s.method, s.path, { body: s.body, token });
     if (s.saveToken) tokens.set(s.saveToken, (res.body as { token: string }).token);
     lines.push(
       `## ${index}.${i + 1} ${s.say}`,
